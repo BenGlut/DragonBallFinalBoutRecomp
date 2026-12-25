@@ -78,7 +78,7 @@
 | **Tournament** | Eight fighters, the bracket and the first fight |
 | **Build-up** | Raise your own fighter; memory-card save and load |
 | **Picture** | Higher internal resolution (tested at 1280x960), OpenGL, HD textures |
-| **Speed** | The original 50 pictures per second of the European disc, measured in a fight, with and without the HD textures |
+| **Speed** | The original speed of the European disc, measured in a fight, with and without the HD textures. The screen shows 50 pictures per second; as on the PlayStation, a fight draws 25 new ones and shows each twice |
 | **Sound** | Music, voices and effects; no gap in a 21,000-picture test session |
 | **BIOS** | None to find: the free OpenBIOS is built in |
 
