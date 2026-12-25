@@ -197,9 +197,9 @@ Then turn on **HD Textures (from your disc)** in the **Mods** page.
 
 > [!NOTE]
 > The release kits have the engine fixes this pack needs. A build from the source of the `main` branch does not yet: it showed
-> the HD version of only about one texture in five during a fight. The same correction is waiting in psxrecomp, in
-> [pull request 1180](https://github.com/RetroPortingToolKit/psxrecomp/pull/1180) by [Gregware-p](https://github.com/Gregware-p),
-> with other improvements to HD packs.
+> the HD version of only about one texture in five during a fight. psxrecomp now has the same correction
+> ([pull request 1180](https://github.com/RetroPortingToolKit/psxrecomp/pull/1180) by [Gregware-p](https://github.com/Gregware-p));
+> it comes to `main` with the next update of the framework.
 
 ## Troubleshooting
 
