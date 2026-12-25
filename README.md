@@ -64,7 +64,7 @@
 | **Tournament** | Eight fighters, the bracket and the first fight |
 | **Build-up** | Raise your own fighter; memory-card save and load |
 | **Picture** | Higher internal resolution (tested at 1280x960), OpenGL, HD textures |
-| **Speed** | The original 50 pictures per second of the European disc, measured in a fight, with and without the HD textures |
+| **Speed** | The original speed of the European disc, measured in a fight, with and without the HD textures. The screen shows 50 pictures per second; as on the PlayStation, a fight draws 25 new ones and shows each twice |
 | **Sound** | Music, voices and effects; no gap in a 21,000-picture test session |
 | **BIOS** | None to find: the free OpenBIOS is built in |
 
@@ -167,10 +167,21 @@ Each picture becomes four times larger, in two passes. We call it **TwinPass HD*
    downloaded once (about 50 MB), and needs a graphics card with Vulkan or Metal. Without it, pass 1 is used alone. The tool
    checks every drawing that comes back from the graphics card: a damaged one, with noise or stripes, keeps pass 1.
 
-The pack has its own folder, `mods/texture-packs/SLES-03735-twinpass`, beside the game. A pack that you made with version 0.1.0,
-in the folder `SLES-03735`, is checked and moved there in about a minute. A pack that someone else made, or that you changed, is
-never touched: to load it, choose its folder in **HD Texture Packs** and turn that switch on. With both switches on, that pack is
-used. The pack made from your disc is game data: keep it for yourself.
+The **Mods** page has two switches for HD textures. The second one, **HD Texture Packs**, is for a pack that someone else made: you
+choose its folder there. This is what the game shows:
+
+| HD Textures (from your disc) | HD Texture Packs | What you see |
+|:---:|---|---|
+| Off | Off | The original textures |
+| **On** | Off, even with a folder still chosen | The pack made from your disc |
+| **On** | On, no folder chosen or an empty one | The pack made from your disc |
+| **On** | On, with a pack in its folder | The pack in that folder |
+| Off | On, with a pack in its folder | The pack in that folder |
+
+The pack made from your disc has its own folder, `mods/texture-packs/SLES-03735-twinpass`, beside the game. It stays there when you
+turn the switch off, so turning it on again is immediate. A pack that you made with version 0.1.0, in the folder `SLES-03735`, is
+checked and moved there in about a minute. A pack that someone else made, or that you changed, is never touched. The pack made
+from your disc is game data: keep it for yourself.
 
 <details>
 <summary><b>The same with a command</b></summary>

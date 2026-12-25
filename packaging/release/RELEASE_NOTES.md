@@ -6,16 +6,34 @@ Dragon Ball - Final Bout Recompiled, for macOS (Apple Silicon), Windows x64 and 
 
 ## New in 0.2.0
 
-- **HD textures in one click.** Turn on **HD Textures (from your disc)** in the launcher's **Mods** page. The pack is made from your disc, once, with a progress bar and a **Cancel** button. Every drawing that the graphics card returns is checked: a damaged one is not used. [More about it](https://github.com/BenGlut/DragonBallFinalBoutRecomp#hd-textures).
+- **HD textures in one click.** Turn on **HD Textures (from your disc)** in the launcher's **Mods** page. The pack is made from your disc, once, with a progress bar and a **Cancel** button. [More about it](https://github.com/BenGlut/DragonBallFinalBoutRecomp#hd-textures).
+- **Damaged drawings are left out.** Some graphics cards return noise or stripes without an error. Every drawing that comes back from the AI pass is compared with the original, and a damaged one keeps the clean-up pass.
+- **Your own packs are safe.** The pack made from your disc has its own folder. A pack that you changed, or that someone else made, is never touched, and you can still choose it in **HD Texture Packs**.
+
+The game itself plays as in 0.1.0.
 
 ## If you have 0.1.0
 
 Unzip 0.2.0 in a new folder and build the game again. Copy `build-release/saves` from the old folder to keep your memory cards, and `build-release/mods/texture-packs` to keep an HD pack that you already made: when you turn the new switch on, the pack is checked and moved to its new folder, `SLES-03735-twinpass`, in about a minute. A pack that you changed, or that someone else made, is not touched.
 
-## What is tested
+## What was tested, and where
 
-- **macOS (Apple Silicon)**: the switch made the 996 pictures in 6 minutes, with a real disc. A fight then ran at 50 pictures per second, with nearly every texture in HD.
-- **Windows and Linux: built and checked automatically, not played.** The tool behind the switch passes its automatic tests there. Nobody has tried the switch itself with a real disc yet. Reports are welcome in the [issues](https://github.com/BenGlut/DragonBallFinalBoutRecomp/issues).
+| | macOS (Apple Silicon) | Windows x64 | Linux x64 |
+|---|---|---|---|
+| The kit is built, and its contents checked | Yes, automatically | Yes, automatically | Yes, automatically |
+| The HD tool, on made-up pictures | Yes | Yes, automatically | Yes, automatically |
+| The HD switch, with a real disc | Yes: 996 pictures | **No** | **No** |
+| A fight with the HD textures | Yes, at the original speed | **No** | **No** |
+
+Reports from Windows and Linux are welcome in the [issues](https://github.com/BenGlut/DragonBallFinalBoutRecomp/issues).
+
+## Known limits
+
+- HD textures need OpenGL and an internal resolution of 4x or more. The pack takes about 610 MB.
+- A save state made without the HD pack shows the original textures until the next screen loads.
+- The check for damaged drawings was tried with made-up damage, not with a graphics card that really has the fault. A very small damaged spot can get through.
+- A fight draws 25 new pictures per second, as on the PlayStation, and shows each twice.
+- The picture is 4:3.
 - Not tested yet: a whole tournament, the ending, the hidden characters and long sessions.
 
 ## What you need
