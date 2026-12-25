@@ -16,7 +16,12 @@
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/fr/games/final-bout/">Français</a> ·
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/de/games/final-bout/">Deutsch</a> ·
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/es/games/final-bout/">Español</a> ·
-  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/it/games/final-bout/">Italiano</a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/it/games/final-bout/">Italiano</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/pt/games/final-bout/">Português</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/pl/games/final-bout/">Polski</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ru/games/final-bout/">Русский</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/zh/games/final-bout/">中文</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ja/games/final-bout/">日本語</a>
 </p>
 
 <p align="center">
