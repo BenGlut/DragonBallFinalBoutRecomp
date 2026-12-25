@@ -54,7 +54,7 @@ text = "HD textures made from your own disc"
 
 [[adds]]
 id = "speed"
-text = "The original 50 pictures per second, in fights too"
+text = "The original speed, in fights too"
 
 [[controls]]
 pad = "D-pad left / right"
