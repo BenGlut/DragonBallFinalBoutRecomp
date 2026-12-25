@@ -1,10 +1,16 @@
 /* HD Textures (from your disc): before the game starts, make the texture pack
- * with tools/assets/dbfb_hdpack.py from the disc the player selected, then let
- * psx.enhancement.hd-textures load it. The launcher shows the progress and a
- * Cancel button; a pack that is up to date costs one small file read.
+ * with tools/assets/dbfb_hdpack.py from the disc the player selected, then load
+ * it. The launcher shows the progress and a Cancel button; a pack that is up to
+ * date costs one small file read.
+ *
+ * The pack has its own folder and is loaded from there, whatever folder the
+ * player chose in psx.enhancement.hd-textures. With both switches on, that one
+ * is activated after this one and its folder is used, unless it holds no
+ * picture: the framework makes an empty one when nothing was chosen.
  *
  * Taken from Micro Machines V3 (BenGlut/MicroMachinesV3Recomp, 0.11.1,
- * mmv3_hd_textures.cpp); only the names differ.
+ * mmv3_hd_textures.cpp); activate() comes from Grand Theft Auto
+ * (BenGlut/GrandTheftAutoRecomp).
  *
  * The step runs on the launcher's worker thread: SDL's process and IOStream
  * calls used here are documented as safe from any thread. */
@@ -18,7 +24,9 @@
 #include <string>
 #include <vector>
 
+#include "gpu_hd_textures.h"
 #include "mod_packages.h"
+#include "mod_plugins.h"
 #include "psx_path_utf8.h"
 
 namespace fs = std::filesystem;
@@ -35,7 +43,7 @@ using namespace PSXRecompV4;
 namespace {
 
 constexpr const char* kTool = "dbfb_hdpack.py";
-constexpr int kToolVersion = 1; /* VERSION in dbfb_hdpack.py */
+constexpr int kToolVersion = 2; /* VERSION in dbfb_hdpack.py */
 
 struct Pack {
     bool present = false, ours = false, ai_failed = false;
@@ -57,6 +65,14 @@ Pack read_pack(const fs::path& dir) {
         if (line.find("ai=failed") != std::string::npos) pack.ai_failed = true;
     }
     return pack;
+}
+
+/* In 0.1.0 the pack was in SLES-03735, the folder of the player's packs.
+ * Kept for activate(), which gets no context. */
+fs::path pack_dir;
+
+const fs::path& pack_folder(const ModPrepareContext& context) {
+    return pack_dir = context.application_dir / "mods" / "texture-packs" / "SLES-03735-twinpass";
 }
 
 bool up_to_date(const Pack& pack, bool want_ai) {
@@ -154,7 +170,7 @@ bool run_tool(SDL_Process* process, const ModPrepareProgress& progress, std::str
 }
 
 bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&, std::string& reason) {
-    const fs::path pack = context.application_dir / "mods" / "texture-packs" / "SLES-03735";
+    const fs::path pack = pack_folder(context);
     /* The hidden "ai" input exists only while the option is on (see the manifest). */
     const bool want_ai = context.inputs.count("ai") != 0;
     if (up_to_date(read_pack(pack), want_ai)) return true;
@@ -168,7 +184,8 @@ bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&,
         return false;
     }
     std::vector<std::string> args = {"", "-I", "-B", psx_path::utf8(tool), psx_path::utf8(context.disc_path),
-                                     "--out", psx_path::utf8(pack), "--launcher"};
+                                     "--out", psx_path::utf8(pack), "--launcher",
+                                     "--moved-from", psx_path::utf8(pack.parent_path() / "SLES-03735")};
     if (want_ai) args.insert(args.end(), {"--ai", "--ai-cache", psx_path::utf8(context.cache_root / "dbfb-hd")});
     SDL_Process* process = start_tool(std::move(args));
     if (!process) {
@@ -181,12 +198,41 @@ bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&,
 }
 
 bool cached(const ModPrepareContext& context, std::map<std::string, fs::path>&, std::string& reason) {
-    if (up_to_date(read_pack(context.application_dir / "mods" / "texture-packs" / "SLES-03735"),
-                   context.inputs.count("ai") != 0)) return true;
+    if (up_to_date(read_pack(pack_folder(context)), context.inputs.count("ai") != 0)) return true;
     reason = "the HD pack is not ready";
     return false;
 }
 
-const bool registered = mod_register_media_preparer("dbfb.hd-textures", prepare, cached);
+bool checked = false;
+
+void load() {
+    char error[512] = "";
+    const std::string root = psx_path::utf8(pack_dir);
+    if (gpu_hd_textures_configure(root.c_str(), 1, 0, error, sizeof error))
+        std::fprintf(stdout, "dbfb.hd-textures: %s\n", root.c_str());
+    else
+        std::fprintf(stderr, "dbfb.hd-textures: %s\n", error);
+}
+
+void activate() {
+    checked = false;
+    if (!pack_dir.empty() && read_pack(pack_dir).present) load();
+}
+
+/* Once, on the first picture: every package has been activated by then. */
+void vblank() {
+    if (checked) return;
+    checked = true;
+    GpuHdTextureDiag info{};
+    gpu_hd_textures_get_diag(&info);
+    if (!info.replacements || info.dump || info.replacement_count) return;
+    if (pack_dir.empty() || !read_pack(pack_dir).present) return;
+    std::fprintf(stdout, "dbfb.hd-textures: no picture in the folder of HD Texture Packs, using the pack made from the disc\n");
+    load();
+}
+
+const bool registered = mod_register_media_preparer("dbfb.hd-textures", prepare, cached) &&
+                        psx_mod_register_activation_plugin("dbfb.hd-textures", activate) &&
+                        psx_mod_register_vblank_plugin("dbfb.hd-textures", vblank);
 
 } // namespace

@@ -164,10 +164,13 @@ Each picture becomes four times larger, in two passes. We call it **TwinPass HD*
 
 1. **Clean-up.** The outlines of the drawing are rounded, without adding any new colour.
 2. **AI.** [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) smooths the fighters and the arenas. It is optional,
-   downloaded once (about 50 MB), and needs a graphics card with Vulkan or Metal. Without it, pass 1 is used alone.
+   downloaded once (about 50 MB), and needs a graphics card with Vulkan or Metal. Without it, pass 1 is used alone. The tool
+   checks every drawing that comes back from the graphics card: a damaged one, with noise or stripes, keeps pass 1.
 
-A pack that you made with version 0.1.0 is kept and used as it is. A pack made by someone else is never replaced: to load it,
-turn on **HD Texture Packs** instead. The pack made from your disc is game data: keep it for yourself.
+The pack has its own folder, `mods/texture-packs/SLES-03735-twinpass`, beside the game. A pack that you made with version 0.1.0,
+in the folder `SLES-03735`, is checked and moved there in about a minute. A pack that someone else made, or that you changed, is
+never touched: to load it, choose its folder in **HD Texture Packs** and turn that switch on. With both switches on, that pack is
+used. The pack made from your disc is game data: keep it for yourself.
 
 <details>
 <summary><b>The same with a command</b></summary>
@@ -175,10 +178,10 @@ turn on **HD Texture Packs** instead. The pack made from your disc is game data:
 In the folder you unzipped, once the game is built (on Windows, `python` instead of `python3`):
 
 ```bash
-python3 tools/assets/dbfb_hdpack.py "/path/to/Dragon Ball - Final Bout (Europe).cue" --out build-release/mods/texture-packs/SLES-03735 --ai
+python3 tools/assets/dbfb_hdpack.py "/path/to/Dragon Ball - Final Bout (Europe).cue" --out build-release/mods/texture-packs/SLES-03735-twinpass --ai
 ```
 
-Then turn on **HD Texture Packs** in the **Mods** page.
+Then turn on **HD Textures (from your disc)** in the **Mods** page.
 </details>
 
 > [!NOTE]
@@ -200,8 +203,9 @@ folder and use an unmodified image. The Japanese and American versions are not s
 <summary><b>The HD textures do not show</b></summary>
 
 Check that **HD Textures (from your disc)** is on in the **Mods** page, that the renderer is OpenGL, and that the pictures are in
-`mods/texture-packs/SLES-03735/dbfb-texture-replacements`, beside the game. A save state made without the pack shows the
-original textures until the next screen loads.
+`mods/texture-packs/SLES-03735-twinpass/dbfb-texture-replacements`, beside the game. If **HD Texture Packs** is on too, the
+folder chosen there is used: turn it off to see the pack made from your disc. A save state made without the pack shows the
+original textures until the next screen loads. The game's log says which folder is loaded, in the lines with `texture pack`.
 </details>
 
 <details>
@@ -232,7 +236,7 @@ build/quick/Dragon_Ball_Final_Bout
 ```
 
 It takes about 3 minutes on an Apple Silicon Mac. The saves are then in the `saves` folder of the repository, and an HD pack
-goes to `build/quick/mods/texture-packs/SLES-03735`.
+goes to `build/quick/mods/texture-packs/SLES-03735-twinpass`.
 
 **Release kits** are built from the [`release`](https://github.com/BenGlut/DragonBallFinalBoutRecomp/tree/release) branch,
 with [BenGlut/psxrecomp, branch `dragon-ball-final-bout-kit`](https://github.com/BenGlut/psxrecomp/tree/dragon-ball-final-bout-kit).
