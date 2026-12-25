@@ -75,10 +75,11 @@ static int hud_anchor(uint32_t packet, uint32_t words, uint32_t opcode,
     return 1;
 }
 
-static int gradient_shape_matches(uint32_t packet, uint32_t words, uint32_t opcode) {
+static int gradient_spans_sky(uint32_t packet, uint32_t words, uint32_t opcode) {
     if (words != 8u || opcode != 0x38u) return 0;
-    /* The two G4s span the whole authored sky/floor, with equal colours
-     * across each horizontal edge. Do not stretch geometry sharing a pool. */
+    /* The two G4s span the whole authored sky/floor. Do not stretch geometry
+     * sharing a pool. The order of the two edges is free: when the camera
+     * climbs, the lower edge passes above the upper one (stages 2 and 7). */
     return (int16_t)psx_mod_read_half(packet + 8u) == -256 &&
         (int16_t)psx_mod_read_half(packet + 16u) == 256 &&
         (int16_t)psx_mod_read_half(packet + 24u) == -256 &&
@@ -87,11 +88,14 @@ static int gradient_shape_matches(uint32_t packet, uint32_t words, uint32_t opco
             (int16_t)psx_mod_read_half(packet + 18u) &&
         (int16_t)psx_mod_read_half(packet + 26u) ==
             (int16_t)psx_mod_read_half(packet + 34u) &&
-        (int16_t)psx_mod_read_half(packet + 10u) <
-            (int16_t)psx_mod_read_half(packet + 26u) &&
-        (psx_mod_read_word(packet + 4u) & 0xFFFFFFu) ==
-            (psx_mod_read_word(packet + 12u) & 0xFFFFFFu) &&
         psx_mod_read_word(packet + 20u) == psx_mod_read_word(packet + 28u);
+}
+
+static int gradient_shape_matches(uint32_t packet, uint32_t words, uint32_t opcode) {
+    /* Equal colours across each horizontal edge. */
+    return gradient_spans_sky(packet, words, opcode) &&
+        (psx_mod_read_word(packet + 4u) & 0xFFFFFFu) ==
+            (psx_mod_read_word(packet + 12u) & 0xFFFFFFu);
 }
 
 static int is_gradient(uint32_t packet, uint32_t words, uint32_t opcode) {
@@ -150,7 +154,7 @@ static int tag_standalone_gradients(uint32_t second) {
  * from its contents and links rather than assuming it starts at the pool base.
  * Unknown object/map layouts retain the original presentation. */
 typedef struct {
-    uint32_t columns, rows, atlas_entries, gradients, alternate_ot;
+    uint32_t columns, rows, atlas_entries, gradients, alternate_ot, blend;
 } SkyLayout;
 
 static int sky_layout_matches(SkyLayout *layout) {
@@ -188,7 +192,9 @@ static int sky_layout_matches(SkyLayout *layout) {
         psx_mod_read_word(0x8006F550u) != 0x01010200u ||
         psx_mod_read_half(0x8006F554u) != 0x0001u ||
         (psx_mod_read_half(0x8006F556u) & 255u) != 3u ||
-        stage >= 11u || psx_mod_read_word(0x800A9A14u) != 0u ||
+        /* Stage 3 blends its panorama over a sunset: flag 30 of the object. */
+        stage >= 11u ||
+        psx_mod_read_word(0x800A9A14u) != (stage == 3u ? 0x40000000u : 0u) ||
         psx_mod_read_word(0x800A9A24u) != 0x00808080u ||
         psx_mod_read_word(0x800A9A28u) != 0x800A9A38u ||
         psx_mod_read_word(0x800A9A30u) != 0x10001000u ||
@@ -207,6 +213,7 @@ static int sky_layout_matches(SkyLayout *layout) {
     layout->atlas_entries = atlas_header & 0xFFFFu;
     layout->gradients = gradient_counts[stage];
     layout->alternate_ot = stage == 3u;
+    layout->blend = stage == 3u ? 0x02000000u : 0u; /* GP0 semi-transparency */
     height = layout->rows * 32u;
     return psx_mod_read_word(0x800A9A1Cu) == ((height << 16) | 512u) &&
         psx_mod_read_word(0x800A9A2Cu) == (((height / 2u) << 16) | 256u) &&
@@ -231,10 +238,10 @@ static int sky_source(const SkyLayout *layout, uint32_t row, uint32_t column,
 
 static int sky_sprite_matches(uint32_t packet, uint32_t next, int x, int y,
                               uint32_t width, uint32_t uv,
-                              uint32_t draw_mode) {
+                              uint32_t draw_mode, uint32_t blend) {
     return psx_mod_read_word(packet) == (0x05000000u | next) &&
         psx_mod_read_word(packet + 4u) == draw_mode &&
-        psx_mod_read_word(packet + 8u) == 0x64808080u &&
+        psx_mod_read_word(packet + 8u) == (0x64808080u | blend) &&
         (int16_t)psx_mod_read_half(packet + 12u) == x &&
         (int16_t)psx_mod_read_half(packet + 14u) == y &&
         psx_mod_read_word(packet + 16u) == uv &&
@@ -242,13 +249,13 @@ static int sky_sprite_matches(uint32_t packet, uint32_t next, int x, int y,
 }
 
 static int sky_edge_matches(uint32_t packet, int y, uint32_t uv,
-                            uint32_t draw_mode) {
+                            uint32_t draw_mode, uint32_t blend) {
     uint32_t bottom_uv = (uv & 255u) | (((uv + 0x2000u) & 0xFF00u));
     /* 80021004..80021188: an odd source X emits a one-pixel FT4 strip
      * before the even-width SPRT. UV2/3 upper halves are unwritten padding. */
     return psx_mod_read_word(packet) ==
             (0x09000000u | ((packet + 40u) & 0xFFFFFFu)) &&
-        psx_mod_read_word(packet + 4u) == 0x2C808080u &&
+        psx_mod_read_word(packet + 4u) == (0x2C808080u | blend) &&
         (int16_t)psx_mod_read_half(packet + 8u) == -256 &&
         (int16_t)psx_mod_read_half(packet + 10u) == y &&
         psx_mod_read_word(packet + 12u) == uv &&
@@ -283,7 +290,8 @@ static int sky_composite_matches(const SkyLayout *layout,
                 if (scroll & 1u) {
                     if (packet > bank + 0x3000u - 40u ||
                         count == WS_SKY_MAX_PRIMITIVES ||
-                        !sky_edge_matches(packet, y, uv, draw_mode)) return 0;
+                        !sky_edge_matches(packet, y, uv, draw_mode,
+                                          layout->blend)) return 0;
                     primitives[count++] = packet;
                     packet += 40u;
                     ++x;
@@ -303,7 +311,7 @@ static int sky_composite_matches(const SkyLayout *layout,
                         : (bank == 0x801D0000u ? 0x001E3000u : 0x001E4000u))
                     : ((packet + 24u) & 0xFFFFFFu);
                 if (!sky_sprite_matches(packet, next, x, y, width, uv,
-                                        draw_mode)) return 0;
+                                        draw_mode, layout->blend)) return 0;
                 /* E1 precedes SPRT; the service adds four to this word. */
                 primitives[count++] = packet + 4u;
                 packet += 24u;
@@ -319,9 +327,13 @@ static int sky_composite_matches(const SkyLayout *layout,
      * not missing panorama pieces. Require every listed G4 before any tags.
      * A dynamically skipped G4 conservatively leaves the composite untagged. */
     for (row = 0; row < layout->gradients; ++row) {
-        if (packet > bank + 0x3000u - 36u ||
-            !gradient_shape_matches(packet, psx_mod_read_word(packet) >> 24,
-                                    psx_mod_read_word(packet + 4u) >> 24)) return 0;
+        uint32_t words, opcode;
+        if (packet > bank + 0x3000u - 36u) return 0;
+        words = psx_mod_read_word(packet) >> 24;
+        opcode = psx_mod_read_word(packet + 4u) >> 24;
+        /* Stage 3's sunset also changes colour from left to right. */
+        if (!(layout->blend ? gradient_spans_sky(packet, words, opcode)
+                            : gradient_shape_matches(packet, words, opcode))) return 0;
         gradients[row] = packet;
         packet += 36u;
     }
@@ -344,7 +356,7 @@ static int tag_sky_composite(uint32_t first) {
         if ((int16_t)psx_mod_read_half(first + 12u) != -256) return 0;
         first_uv = psx_mod_read_word(first + 16u);
         top = (int16_t)psx_mod_read_half(first + 14u);
-    } else if (opcode == 0x2Cu) {
+    } else if ((opcode & 0xFDu) == 0x2Cu) {
         if ((int16_t)psx_mod_read_half(first + 8u) != -256) return 0;
         first_uv = psx_mod_read_word(first + 12u);
         top = (int16_t)psx_mod_read_half(first + 10u);
@@ -360,7 +372,7 @@ static int tag_sky_composite(uint32_t first) {
         if (!sky_source(&layout, 0u, column, &source_uv, &draw_mode) ||
             (first_uv & 0xFFFFFF00u) != (source_uv & 0xFFFFFF00u)) continue;
         crop = ((first_uv & 255u) - (source_uv & 255u)) & 255u;
-        if (crop >= 32u || (crop & 1u) != (opcode == 0x2Cu ? 1u : 0u) ||
+        if (crop >= 32u || (crop & 1u) != (opcode == 0xE1u ? 0u : 1u) ||
             !sky_composite_matches(&layout, first, bank, top, column * 32u + crop,
                                    primitives, &count, gradients)) continue;
         for (i = 0; i < layout.gradients; ++i)
@@ -400,7 +412,7 @@ static void tag_list(CPUState *cpu, uint32_t address) {
         } else if (words == 8u && opcode == 0x38u) {
             (void)tag_standalone_gradients(packet);
         } else if ((words == 5u && opcode == 0xE1u) ||
-                   (words == 9u && opcode == 0x2Cu)) {
+                   (words == 9u && (opcode & 0xFDu) == 0x2Cu)) {
             (void)tag_sky_composite(packet);
         }
         current = tag & 0xFFFFFFu;
