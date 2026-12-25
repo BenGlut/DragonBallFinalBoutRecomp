@@ -25,7 +25,12 @@
  * The added picture is drawn half-way between step k-1 and step k: camera, sky and the parts of both
  * fighters are placed there before the drawing and put back after it, so the game never sees them. Not when
  * the camera cuts or a fighter jumps to another place. Left at 25 a second for now: effect models, moving
- * parts of the stages. "still" shows step k in both pictures, to test the timing alone. */
+ * parts of the stages. "still" shows step k in both pictures, to test the timing alone.
+ *
+ * "sixty" (DEVELOPMENT, A/B test): the added pictures are placed for a 60 Hz screen. The step keeps its 2 VBlanks
+ * of 50 Hz. One picture of 60 Hz lasts 5/6 VBlank, so a step of 12/6 holds 2 or 3 of them (12 in 5 steps), each
+ * drawn where the fight is at that moment, all without waiting, then the stock drawing, shown only when a refresh
+ * falls exactly on the step. The runtime shows each at its own moment (psx_mod_present_display_at). */
 
 #include <math.h>
 #include <stdint.h>
@@ -87,9 +92,13 @@ enum { DISPLAY_WORDS = 7, DRAWING_WORDS = 203 };
 #define COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
 static uint32_t s_display[DISPLAY_WORDS], s_drawing[DRAWING_WORDS];
-static int s_pair;          /* 0: call as in the stock game; 1: call A; 2: call B */
+static int s_pair;          /* 0: call as in the stock game; 1: call A; 2: call B; 3: one more added picture, no step */
 static int s_b_next;        /* A was drawn: the next call is B */
 static uint32_t s_begun;    /* VBlank at which this step began */
+enum { SIXTHS = 6, REFRESH = 5, STEP = 12, BEHIND = 9 };  /* in 1/6 VBlank; BEHIND: how late every picture is shown */
+static int s_sixty, s_at = REFRESH, s_moment_set[2];
+static uint32_t s_moment[2], s_sixty_count[2];  /* of the picture being drawn, of the one now shown; shown, refused */
+static double s_part = 0.5; /* where the added picture is, from step k-1 (0) to step k (1) */
 static uint32_t s_count[5]; /* steps, pictures, pairs, steps left as they are, pairs over 2 VBlanks */
 
 /* DEVELOPMENT: state of the fight at every step, buttons by step number, whole RAM at one step, and the words an
@@ -168,7 +177,7 @@ static int directions(const uint32_t* w, int columns, double d[3][3], double len
 static int half_turn(double a[3][3], double b[3][3], double m[3][3])
 {
     double same = 0;
-    for (int i = 0; i < 3; ++i) for (int k = 0; k < 3; ++k) { same += a[i][k] * b[i][k]; m[i][k] = (a[i][k] + b[i][k]) / 2; }
+    for (int i = 0; i < 3; ++i) for (int k = 0; k < 3; ++k) { same += a[i][k] * b[i][k]; m[i][k] = a[i][k] + (b[i][k] - a[i][k]) * s_part; }
     if (same < 1.0) return 0;               /* 1 + 2 cos(angle) */
     for (int turn = 0; turn < 8; ++turn) {
         double s[3][3], n[3][3];
@@ -214,9 +223,10 @@ static int half_view(const uint32_t* was, const uint32_t* is, uint32_t* to)
     if (move > s_most[1]) s_most[1] = move;
     memcpy(to, is, 8 * sizeof *to);
     for (int i = 0; i < 3; ++i) {
-        l[i] = (la[i] + lb[i]) / 2;
-        to[5 + i] = (uint32_t)(int32_t)floor(0.5 - l[i] * (m[i][0] * (ea[0] + eb[0]) + m[i][1] * (ea[1] + eb[1])
-                                                           + m[i][2] * (ea[2] + eb[2])) / 2);
+        double along = 0;
+        for (int k = 0; k < 3; ++k) along += m[i][k] * (ea[k] + (eb[k] - ea[k]) * s_part);
+        l[i] = la[i] + (lb[i] - la[i]) * s_part;
+        to[5 + i] = (uint32_t)(int32_t)floor(0.5 - l[i] * along);
     }
     matrix_words(m, l, 0, to);
     return 1;
@@ -225,7 +235,7 @@ static int half_view(const uint32_t* was, const uint32_t* is, uint32_t* to)
 static uint32_t half_y(uint32_t was, uint32_t is)
 {
     const int a = (int16_t)(was >> 16), b = (int16_t)(is >> 16);
-    return (is & 0xFFFFu) | (uint32_t)(uint16_t)(int16_t)((a + b) >> 1) << 16;
+    return (is & 0xFFFFu) | (uint32_t)(uint16_t)(int16_t)floor(a + (b - a) * s_part) << 16;
 }
 
 /* Parts are placed relative to their parent, so limbs stay whole. 0: this fighter went to another place. */
@@ -238,9 +248,10 @@ static int half_parts(const uint32_t* was, const uint32_t* is, uint32_t* to)
         if (was[PARENT] != is[PARENT] || !memcmp(was + 1, is + 1, 8 * sizeof *is)) continue;
         for (int k = 6; k < 9; ++k) { const double d = (double)(int32_t)is[k] - (int32_t)was[k]; move += d * d; }
         if (move > 1500.0 * 1500.0) return 0;       /* TO MEASURE */
-        for (int k = 6; k < 9; ++k) to[k] = (uint32_t)(int32_t)(((int64_t)(int32_t)was[k] + (int32_t)is[k]) >> 1);
+        for (int k = 6; k < 9; ++k) 
+            to[k] = (uint32_t)(int32_t)floor((int32_t)was[k] + ((double)(int32_t)is[k] - (int32_t)was[k]) * s_part);
         if (!directions(was + 1, 1, a, la) || !directions(is + 1, 1, b, lb) || !half_turn(a, b, m)) continue;
-        for (int i = 0; i < 3; ++i) la[i] = (la[i] + lb[i]) / 2;
+        for (int i = 0; i < 3; ++i) la[i] += (lb[i] - la[i]) * s_part;
         matrix_words(m, la, 1, to + 1);
     }
     return 1;
@@ -268,7 +279,7 @@ static void half_way(void)
     int turn = x - (int16_t)s_was.sky_x;
     if (width) {
         if (turn > width / 2) turn -= width; else if (turn < -width / 2) turn += width;
-        h.sky_x = (s_is.sky_x & 0xFFFF0000u) | (uint16_t)(((x - turn / 2) % width + width) % width);
+        h.sky_x = (s_is.sky_x & 0xFFFF0000u) | (uint16_t)(((x - (int)(turn * (1.0 - s_part))) % width + width) % width);
     }
     /* An effect held by a fighter follows: computed again now, and once more for the stock picture. */
     for (uint32_t i = 0; i < EFFECT_WORDS; i += PART_WORDS) h.effects[i] = 0;
@@ -339,8 +350,8 @@ static void begin(struct CPUState* cpu, uint32_t address)
     (void)cpu; (void)address;
     if (!in_fight()) return;
     if (!s_off && s_b_next) {
+        s_pair = s_sixty && s_at < STEP ? 3 : 2;
         s_b_next = 0;
-        s_pair = 2;
         keep(DISPLAY, COUNT(DISPLAY), s_display);
         s_display[1] -= 1u;                 /* the loop has already counted this turn */
         psx_mod_set_guest_cycle_scale_gate(1);
@@ -358,20 +369,36 @@ static void begin(struct CPUState* cpu, uint32_t address)
 static void step(struct CPUState* cpu, uint32_t address)
 {
     (void)address;
-    if (s_off || s_pair != 2 || !in_fight()) return;
+    if (s_off || s_pair < 2 || !in_fight()) return;
     put_back(DISPLAY, COUNT(DISPLAY), s_display);
     cpu->gpr[2] = cpu->gpr[3] + 1u;
+}
+
+/* The moment of the picture about to be drawn. */
+static void moment(void)
+{
+    s_moment[0] = s_begun * SIXTHS + (uint32_t)s_at + BEHIND;
+    s_moment_set[0] = 1;
+    s_at += REFRESH;
 }
 
 static void draw(struct CPUState* cpu, uint32_t address)
 {
     (void)cpu; (void)address;
-    if (s_off || s_pair == 2 || !in_fight()) return;
-    if (rd(PAUSED) != 0 || rd(RUNNING) == 0 || (rd(PHASE) & 0xFFFFu) != PHASE_FIGHT || rd(VBLANKS) != s_begun) {
+    s_moment_set[0] = 0;
+    if (s_off || !in_fight()) return;
+    if (s_pair == 2) {
+        if (s_sixty && s_at == STEP) moment();
+        if (s_sixty) s_at -= STEP;          /* the first refresh of the next step */
+        return;
+    }
+    if (s_pair != 3 && (rd(PAUSED) != 0 || rd(RUNNING) == 0 || (rd(PHASE) & 0xFFFFu) != PHASE_FIGHT || rd(VBLANKS) != s_begun)) {
         ++s_count[3];                       /* no second call, or no time for it: the stock picture */
         return;
     }
-    s_pair = 1;
+    if (s_pair != 3) s_pair = 1;
+    s_part = 0.5;
+    if (s_sixty) { s_part = s_at / (double)STEP; moment(); }
     keep(DRAWING, COUNT(DRAWING), s_drawing);
     if (s_watch) for (uint32_t i = 0; i < RAM_WORDS; ++i) s_before[i] = rd(0x80000000u + 4u * i);
     half_way();
@@ -384,7 +411,7 @@ static void drawn(struct CPUState* cpu, uint32_t address)
     ++s_count[1];
     s_was_good = 1;
     if (!s_off) psx_mod_set_guest_cycle_scale_gate(0);
-    if (s_pair != 1) return;
+    if (s_pair != 1 && s_pair != 3) return;
     put_back(DRAWING, COUNT(DRAWING), s_drawing);
     if (s_half) places_out(&s_is);
     s_half = 0;
@@ -401,33 +428,38 @@ static void vsync(struct CPUState* cpu, uint32_t address)
     if (s_logged) s_log[s_logged - 1][8] = s_log[s_logged - 1][8] << 8 | ((rd(VBLANKS) - s_log[s_logged - 1][0]) & 255u);
     if (s_off || s_pair == 0) return;
     if (s_pair == 2 && rd(VBLANKS) - s_begun >= STEP_VBLANKS) ++s_count[4];
+    if (s_sixty) { if (s_pair != 2) cpu->gpr[4] = 1; return; }      /* no wait; the last one waits as the stock game */
     cpu->gpr[4] = 0;                        /* the next VBlank */
 }
 
 static int hits(struct CPUState* cpu, uint32_t address)
 {
     (void)cpu; (void)address;
-    return !s_off && s_pair == 1 && in_fight();
+    return !s_off && (s_pair == 1 || s_pair == 3) && in_fight();
 }
 
 static int pause_button(struct CPUState* cpu, uint32_t address)
 {
     (void)cpu; (void)address;
-    return !s_off && s_pair == 2 && in_fight();
+    return !s_off && s_pair >= 2 && in_fight();
 }
 
 static int pads(struct CPUState* cpu, uint32_t address)
 {
     (void)address;
     if (cpu->gpr[31] != RA_PADS || !in_fight()) return 0;
-    if (!s_off && s_pair == 1) return 1;
+    /* The end of picture has just shown the picture of the call before, and sent this one's drawing. */
+    if (s_sixty && s_moment_set[1])
+        ++s_sixty_count[!psx_mod_present_display_at((int32_t)(s_moment[1] - (rd(VBLANKS) + 1u) * SIXTHS) * 65536 / SIXTHS)];
+    s_moment[1] = s_moment[0]; s_moment_set[1] = s_moment_set[0]; s_moment_set[0] = 0;
+    if (!s_off && (s_pair == 1 || s_pair == 3)) return 1;
     s_pair = 0;                             /* the step is over */
     return 0;
 }
 
 static void forget(void)
 {
-    s_pair = s_b_next = s_was_good = s_half = 0;
+    s_pair = s_b_next = s_was_good = s_half = s_moment_set[0] = s_moment_set[1] = 0; s_at = REFRESH;
     psx_mod_set_guest_cycle_scale_gate(0);
 }
 
@@ -438,7 +470,9 @@ static int stats(const char* args, char* reply, int cap)
     if (!strcmp(args, "watch")) { memset(s_changed, 0, sizeof s_changed); s_watch = 1; }
     if (!strcmp(args, "off") || !strcmp(args, "on")) { s_off = args[1] == 'f'; forget(); }
     if (!strcmp(args, "still") || !strcmp(args, "half")) { s_still = args[0] == 's'; forget(); }
+    if (!strcmp(args, "sixty") || !strcmp(args, "fifty")) { s_sixty = args[0] == 's'; forget(); }
     if (!strcmp(args, "clear")) {
+        s_sixty_count[0] = s_sixty_count[1] = 0;
         s_logged = 0; memset(s_count, 0, sizeof s_count);
         memset(s_half_count, 0, sizeof s_half_count); s_most[0] = 1; s_most[1] = 0;
     }
@@ -487,9 +521,10 @@ static int stats(const char* args, char* reply, int cap)
         return 0;
     }
     snprintf(reply, (size_t)cap, "{\"off\":%d,\"steps\":%u,\"pictures\":%u,\"pairs\":%u,\"left\":%u,\"late\":%u,\"scale\":%u,"
-             "\"half\":%u,\"cuts\":%u,\"jumps\":%u,\"turn_cos\":%.4f,\"move\":%.3f}",
+             "\"half\":%u,\"cuts\":%u,\"jumps\":%u,\"turn_cos\":%.4f,\"move\":%.3f,"
+             "\"sixty\":%d,\"placed\":%u,\"refused\":%u}",
              s_off, s_count[0], s_count[1], s_count[2], s_count[3], s_count[4], psx_mod_guest_cycle_scale(),
-             s_half_count[0], s_half_count[1], s_half_count[2], s_most[0], s_most[1]);
+             s_half_count[0], s_half_count[1], s_half_count[2], s_most[0], s_most[1], s_sixty, s_sixty_count[0], s_sixty_count[1]);
     return 0;
 }
 
