@@ -1,0 +1,48 @@
+{
+ "schema": "psxrecomp AOT methods v1",
+ "game_id": "SLES-03735",
+ "_comment": [
+  "Dragon Ball - Final Bout PAL (SLES-03735). SLES_037.35 (0x80010000, 0x2E000 bytes) stays resident;",
+  "the six MENU/STEP*.BIN files are uncompressed code overlays linked at 0x8003DEF0, the pointer kept in the",
+  "first word of the EXE. The EXE finds every file through a table of BCD minute/second/frame positions at",
+  "0x8002BD28 (4 bytes per file); the six words checked below are the STEP entries.",
+  "Each overlay starts with its own number, then a table of function pointers."
+ ],
+ "disc_hashes": {
+  "sha256": "8967d8764dee89c9060983c017c2da83b05972154b7cf071a634596d73b2e7da"
+ },
+ "checks": [
+  {
+   "method": "words",
+   "file": "SLES_037.35",
+   "file_offset": "0x800",
+   "base": "0x80010000",
+   "values": {
+    "0x80010000": "0x8003DEF0",
+    "0x8002BD64": "0x00270900",
+    "0x8002BD68": "0x00310900",
+    "0x8002BD6C": "0x00681000",
+    "0x8002BD70": "0x00461100",
+    "0x8002BD74": "0x00521200",
+    "0x8002BD78": "0x00441500"
+   }
+  }
+ ],
+ "images": [
+  {
+   "method": "fixed_address_files",
+   "files": [
+    "MENU/STEP00.BIN",
+    "MENU/STEP01.BIN",
+    "MENU/STEP02.BIN",
+    "MENU/STEP03.BIN",
+    "MENU/STEP40.BIN",
+    "MENU/STEP999.BIN"
+   ],
+   "load_addr": "0x8003DEF0",
+   "allow_missing": true
+  }
+ ],
+ "static_output": "build/generated/game/overlays_static.c",
+ "expected_records": 6
+}

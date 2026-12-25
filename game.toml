@@ -1,0 +1,58 @@
+# Autofilled by tools/new_project_layout/probe_disc.py from your legal dump.
+# Review before shipping. Runtime quirks / overlay seeds still need hand work.
+
+[game]
+name = "Dragon Ball - Final Bout"
+id = "SLES-03735"
+players = 2
+exe = "disc/SLES_037.35"
+disc = "disc/game.cue"  # placeholder; the launcher stores the player's own disc in user settings
+load_address = "0x80010000"
+entry_pc = "0x80010B98"
+text_size = "0x0002E000"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Dragon Ball - Final Bout (Europe).bin"
+cue_name = "Dragon Ball - Final Bout (Europe).cue"
+boot_exe = "SLES_037.35"
+known_sizes = [162137472]
+known_md5 = [
+  "89022642b1435d3e3193484449065a93",
+]
+known_sha1 = [
+  "0f8f7c8ce61f2b92a278fd00ccdc2899df5014bf",
+]
+known_crc32 = [
+  "bd23df84",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "build/generated/game"
+strict = true
+
+[runtime]
+window_title = "Dragon Ball - Final Bout Recompiled"
+memcard_dir = "saves"
+overlay_cache = true
+# The MENU/STEP*.BIN overlays load at 0x8003DEF0, inside the zero padding at the end
+# of the boot EXE's last page (its text ends at 0x8003E000). Lower the overlay region
+# so they are overlay-cache and AOT eligible.
+overlay_region_floor = "0x3DEF0"
+
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+
+[controller]
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 1
+required_disc_fp = "a6e0b0b032bcba61eeca7dee79325347d23a1d8996428817239fcd3390f3f7fd"
