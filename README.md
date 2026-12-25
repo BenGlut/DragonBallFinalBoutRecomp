@@ -124,9 +124,11 @@ brew install cmake ninja python
 3. Wait while the game is built: about **3 minutes** on an Apple Silicon Mac. The launcher then restarts by itself.
 4. Click **Confirm BIOS and Disc**, then **▶ PLAY**. From then on, opening `Dragon_Ball_Final_Bout` goes straight to the launcher.
 
-Your saves are the memory cards in the **`saves`** folder (`card1.mcd`, `card2.mcd`), beside the program you unzipped. Version
-0.1.0 kept them in `build-release/saves`. For a new version, unzip it into a new folder, run the setup again, then copy your old
-card files into the `saves` folder of the new one. Keep the old folder until you have seen your saves in the new version.
+Your saves are the memory cards `card1.mcd` and `card2.mcd`, inside the folder you unzipped: in **`saves`**,
+or in **`build-release/saves`** if you changed settings in the setup window. For a new version, unzip it into a new
+folder, run the setup again with your disc, start the game once and quit. Then copy your two old card files over the
+new ones, in the folder where the new version made them. Keep the old folder until you have seen your saves in the
+new version.
 
 > [!TIP]
 > **macOS says the app "cannot be opened" or "is damaged"?** The download is not signed by Apple. In Terminal, run this once

@@ -14,7 +14,10 @@ The game itself plays as in 0.1.0.
 
 ## If you have 0.1.0
 
-Unzip 0.2.0 in a new folder and build again. From the old `build-release`, copy `saves` (memory cards) beside the new program, and `mods/texture-packs` (HD pack) into the new `build-release/mods`. The switch then corrects the pack.
+Unzip 0.2.0 in a new folder, build again, start the game once and quit. Then copy from the old folder:
+
+- `card1.mcd` and `card2.mcd`, over the new ones. They are in `saves`, or in `build-release/saves` if you changed settings in the setup window; the new version makes its own in one of the two.
+- `build-release/mods/texture-packs`, your HD pack, to the same place. The switch then corrects it.
 
 ## What was tested, and where
 
