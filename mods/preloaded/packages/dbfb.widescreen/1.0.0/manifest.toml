@@ -1,0 +1,38 @@
+format_version = 11
+id = "dbfb.widescreen"
+version = "1.0.0"
+name = "Widescreen"
+author = "DragonBallFinalBoutRecomp"
+description = "Fights in 16:9: more of the arena at the sides, nothing stretched. Menus and films stay 4:3."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+
+[[target]]
+game_id = "SLES-03735"
+
+[[feature]]
+id = "widescreen"
+name = "Widescreen"
+description = "Fights show more of the arena at the sides. Experimental."
+group = "Visual"
+channel = "experimental"
+default_enabled = false
+
+[[option]]
+feature = "widescreen"
+id = "aspect"
+label = "Aspect ratio"
+type = "choice"
+default = "16:9"
+
+[[option.choice]]
+value = "16:9"
+label = "16:9"
+
+[[option.choice]]
+value = "fit"
+label = "Fit to window"
+
+[[plugin]]
+feature = "widescreen"
+id = "dbfb.widescreen"

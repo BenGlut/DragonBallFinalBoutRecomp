@@ -33,6 +33,8 @@ known_crc32 = [
 seeds = "seeds/ghidra_funcs.txt"
 out_dir = "generated"
 strict = true
+# The PsyQ DMA-list submit: mods/plugins/dbfb_widescreen.c reads each list there.
+mod_function_entry_funcs = ["0x80028CD0"]
 
 [runtime]
 window_title = "Dragon Ball - Final Bout Recompiled"
@@ -46,6 +48,14 @@ overlay_region_floor = "0x3DEF0"
 [video]
 renderer = "opengl"
 aspect_ratio = "4:3"
+
+# Used only when the Widescreen mod is on (mods/plugins/dbfb_widescreen.c says which screens are wide).
+[widescreen]
+gte_game_mode = false
+native_wide = true
+auto_ui_squash = false
+hud_sprt_squash = false
+clear_reveal = true
 
 [controller]
 default_mode = "digital"
