@@ -22,7 +22,7 @@ Files read by psxrecomp: Hashes.ini + dbfb-texture-replacements/TTTTTTTT-*.png, 
 import sys, os, re, json, struct, zlib, argparse, hashlib, multiprocessing, operator, platform, shutil, subprocess, tempfile, threading, time, zipfile
 PAD = 8          # border repeated around a picture for the AI stage, cut off afterwards
 MODEL = 'realesr-animevideov3'
-VERSION = 2      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 3      # raise it when the pictures change: the launcher then makes the pack again
 IMAGES = 'dbfb-texture-replacements'
 AI_URL = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/'
 AI_ZIP = {       # size, SHA-256
@@ -247,8 +247,24 @@ def pass1(job):
         zone = lambda x, y: (used.get((x, y)), job['part'].get((x, y)))
     return w, h, scale2x(scale2x(px, w, h, near, zone), w * 2, h * 2, near, zone, 32)
 
+def kept_empty(col, w, h):
+    """the empty texels beside a see-through colour (bit 15). The rounded outline may grow over an empty texel, but not over these: the
+    game reads that bit from the original texel, and an empty one would give a solid dark dot round smoke and shadows"""
+    if all(col) or not any(c & 0x8000 for c in col): return []
+    return [i for i, c in enumerate(col) if not c and any(col[r * w + q] & 0x8000 for r in range(max(i // w - 1, 0), min(i // w + 2, h)) for q in range(max(i % w - 1, 0), min(i % w + 2, w)))]
+
+def clear(plane, w, texels, n=1):
+    """empty these texels in a plane at x4, n values for each pixel; True when something was drawn there"""
+    S = w * 4 * n; no = bytes(4 * n) if isinstance(plane, bytearray) else [0] * (4 * n); drawn = False
+    for i in texels:
+        for r in range(4):
+            s = (i // w * 4 + r) * S + i % w * 4 * n
+            if plane[s:s + 4 * n] != no: plane[s:s + 4 * n] = no; drawn = True
+    return drawn
+
 def make_plain(a):
     job, out = a; w, h, px = pass1(job)
+    if not job['pals']: clear(px, w, kept_empty(unpack(job)[2], w, h))       # with a palette the game reads bit 15 from the enlarged picture
     # opaque index pixels everywhere: the live palette decides what is transparent (colour 0x0000)
     tab = {v: (bytes((v, 0, 0, 255)) if job['pals'] else c16(v)) for v in set(px)}
     png(os.path.join(out, '%08x-%s.png' % (job['crc'], 'index' if job['pals'] else '00000000')), w * 4, h * 4, b''.join([tab[v] for v in px]))
@@ -391,12 +407,12 @@ def ai_after(a):
         p = os.path.join(dst, area_name(job, pal, box, cells))
         if os.path.exists(p): todo.setdefault(pal, []).append((box, cells, p))
     if not todo: return 0
-    w, h, px = pass1(job); S = w * 4
+    w, h, px = pass1(job); S = w * 4; low = unpack(job)[2]
     for pal, parts in todo.items():
         look = c16 if pal is None else (lambda v: c16(pal[v])); tab = {v: look(v) for v in set(px)}
         if pal is None: q = b''.join([tab[v] for v in px]); ch = [bytearray(q[k::4]) for k in range(4)]
         else: raw = bytes(px); ch = [bytearray(raw.translate(bytes([tab[v][k] if v in tab else 0 for v in range(256)]))) for k in range(4)]
-        solid = int.from_bytes(ch[3], 'little'); good = 0
+        clear(ch[3], w, kept_empty(low if pal is None else [pal[v] for v in low], w, h)); solid = int.from_bytes(ch[3], 'little'); good = 0
         for (x0, y0, bw, bh), cells, p in parts:
             W, H, c, b = read_png(p); o = PAD * 4
             if (W, H) != ((bw + 2 * PAD) * 4, (bh + 2 * PAD) * 4): raise ValueError('unexpected size: ' + p)
@@ -513,8 +529,9 @@ def write_ini(folder, passes, failed):
         f.write('; Dragon Ball - Final Bout HD textures, made by dbfb_hdpack.py from your own disc\n; version=%d passes=%d%s\n' % (VERSION, passes, ' ai=failed' if failed else ''))
 
 def check_old(a):
-    """compares the pass 2 pictures of one job in a finished pack with their source: (their names, worst() or None: not as expected)"""
-    job, folder = a; w, h, px = unpack(job); names = {}; most = 0
+    """compares the pass 2 pictures of one job in a finished pack with their source: (their names, worst() or None: not as expected).
+    A picture that needs the outline of version 3 is written into fixed"""
+    job, folder, fixed = a; w, h, px = unpack(job); names = {}; most = 0
     for pal, box, cells in areas(job):
         got = model_input(job, pal, box, cells, px)
         if not got: continue
@@ -523,27 +540,34 @@ def check_old(a):
             try: W, H, c, b = read_png(os.path.join(folder, name))
             except (OSError, ValueError, zlib.error, struct.error): return [name], None
             if (W, H, c) != (w * 4, h * 4, 4): return [name], None
+            b = bytearray(b)
+            if clear(b, w, kept_empty(px if pal is None else [pal[v] for v in px], w, h), 4): png(os.path.join(fixed, name), W, H, bytes(b))
             names[name] = [b[k::4] for k in range(3)], b[3::4].translate(bytes([0]) + bytes([1]) * 255)
         b, seen = names[name]; _, sw, _, big = got; tab = {v: c16(v) for v in set(big)}; x0, y0 = box[:2]
         most = max(most, worst(b, w * 4, (y0 * w * 4 + x0) * 4, [bytes([tab[v][k] for v in big]) for k in range(3)], sw, shown(box, cells), seen))
     return list(names), most
 
 def upgrade(a, say, tmp, pool):
-    """version 2 makes the same pictures as version 1 (0.1.0) and refuses damaged ones: when that pack is unchanged and good, move it
-    to its new folder. Returns (passes, note, False), or None when the pack must be made again."""
-    old = next((f for f in (a.out, a.moved_from) if f and info(f)[0] == 1 and untouched(f)), None)
+    """version 3 makes the pictures of version 1 (0.1.0) with another outline round see-through colours, and refuses damaged ones: when that
+    pack is unchanged and good, change those outlines and move it to its new folder. Version 2 was only in trial kits. Returns (passes,
+    note, False), or None when the pack must be made again."""
+    old = next((f for f in (a.out, a.moved_from) if f and info(f)[0] in (1, 2) and untouched(f)), None)
     if not old or (old != a.out and os.path.exists(os.path.join(a.out, IMAGES))): return None
     _, passes, failed = info(old)
     if a.ai and passes < 2 and not failed: return None
     say(.05, 'Reading the disc', True); images = os.path.join(old, IMAGES); jobs = collect(a.source)
     want = {'%08x-%s.png' % (j['crc'], 'index' if j['pals'] else '00000000') for j in jobs}
+    fixed = os.path.join(tmp, 'fixed'); os.makedirs(fixed)
     if passes == 2:
-        for names, most in say.pool(pool.imap_unordered(check_old, [(j, images) for j in jobs]), len(jobs), .1, .95, 'Checking the pack'):
+        for names, most in say.pool(pool.imap_unordered(check_old, [(j, images, fixed) for j in jobs]), len(jobs), .1, .95, 'Checking the pack'):
             if most is None or most > 1: return None
             want.update(names)
     if want != set(os.listdir(images)): return None
     say(.97, 'Installing the pack', True)
-    if old != a.out: os.rename(images, os.path.join(a.out, IMAGES))
+    if old != a.out: os.rename(images, os.path.join(a.out, IMAGES)); images = os.path.join(a.out, IMAGES)
+    for n in os.listdir(fixed): os.replace(os.path.join(fixed, n), os.path.join(images, n))
+    for j in jobs:
+        if passes < 2 and not j['pals']: make_plain((j, images))
     write_ini(a.out, passes, failed); return passes, None, False
 
 def build(a, say, tmp, pool):

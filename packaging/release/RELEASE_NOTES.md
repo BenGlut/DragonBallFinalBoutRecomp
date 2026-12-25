@@ -7,13 +7,14 @@ For macOS (Apple Silicon), Windows x64 and Linux x64.
 - **HD textures in one click.** Turn on **HD Textures (from your disc)** in the **Mods** page. The pack is made once, with a progress bar and a **Cancel** button.
 - **Damaged drawings are left out.** Some graphics cards return noise or stripes: such a drawing keeps the clean-up pass.
 - **Your own packs are safe.** Our pack has its own folder. A pack that you changed, or that someone else made, is never touched.
-- **New name: DualPass HD**, called TwinPass HD in 0.1.0. The pictures are the same.
+- **No more dark dots** round smoke in HD.
+- **New name: DualPass HD**, called TwinPass HD in 0.1.0.
 
 The game itself plays as in 0.1.0.
 
 ## If you have 0.1.0
 
-Unzip 0.2.0 in a new folder and build again. From the old `build-release`, copy `saves` (memory cards) and `mods/texture-packs` (HD pack: it is checked and moved when you turn the switch on).
+Unzip 0.2.0 in a new folder and build again. From the old `build-release`, copy `saves` (memory cards) and `mods/texture-packs` (HD pack: corrected and moved when you turn the switch on).
 
 ## What was tested, and where
 

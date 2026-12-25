@@ -180,7 +180,7 @@ choose its folder there. This is what the game shows:
 
 The pack made from your disc has its own folder, `mods/texture-packs/SLES-03735-dualpass`, beside the game. It stays there when you
 turn the switch off, so turning it on again is immediate. A pack that you made with version 0.1.0, in the folder `SLES-03735`, is
-checked and moved there in about a minute. A pack that someone else made, or that you changed, is never touched. The pack made
+checked, corrected and moved there in about a minute. A pack that someone else made, or that you changed, is never touched. The pack made
 from your disc is game data: keep it for yourself.
 
 <details>
