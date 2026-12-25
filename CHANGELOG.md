@@ -2,12 +2,12 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
-## Unreleased
+## 0.2.0 - 2026-12-25
 
 ### Added
 
 - HD textures with one switch: turn on **HD Textures (from your disc)** in the launcher's **Mods** page, and the pack is made with a
-  progress bar and a Cancel button. In the next kit; taken from Micro Machines V3 0.11.1. Tried with a real disc on macOS only.
+  progress bar and a Cancel button. Taken from Micro Machines V3 0.11.1. Tried with a real disc on macOS only.
 
 ### Fixed
 

@@ -188,22 +188,31 @@ Every key can be changed in the launcher's **Controller** page.
 
 ## HD textures
 
-[`tools/assets/dbfb_hdpack.py`](tools/assets/dbfb_hdpack.py) reads the pictures on **your** disc and makes them four
-times larger, in two passes. We call it **DualPass HD**:
+Turn on **HD Textures (from your disc)** in the **Mods** page. The launcher makes the pack from **your** disc right away, with
+a progress bar and a **Cancel** button. It takes 6 to 8 minutes on an Apple Silicon Mac, once, and uses about 610 MB. Then
+press **PLAY**. After a **Cancel**, press **PLAY** to try again, or turn the switch off to play without HD textures. Choose
+OpenGL and an internal resolution of 4x or more.
+
+Each picture becomes four times larger, in two passes. We call it **DualPass HD**:
 
 1. **Clean-up.** The outlines of the drawing are rounded, without adding any new colour.
-2. **AI.** [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) smooths the fighters and the arenas. It is optional, and
-   downloaded once (about 50 MB).
+2. **AI.** [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) smooths the fighters and the arenas. It is optional,
+   downloaded once (about 50 MB), and needs a graphics card with Vulkan or Metal. Without it, pass 1 is used alone.
 
-Once the game is built, open a terminal in the folder you unzipped and run (on Windows, `python` instead of `python3`):
+A pack that you made with version 0.1.0 is kept and used as it is. A pack made by someone else is never replaced: to load it,
+turn on **HD Texture Packs** instead. The pack made from your disc is game data: keep it for yourself.
+
+<details>
+<summary><b>The same with a command</b></summary>
+
+In the folder you unzipped, once the game is built (on Windows, `python` instead of `python3`):
 
 ```bash
 python3 tools/assets/dbfb_hdpack.py "/path/to/Dragon Ball - Final Bout (Europe).cue" --out build-release/mods/texture-packs/SLES-03735 --ai
 ```
 
-It takes 6 to 8 minutes on an Apple Silicon Mac and uses about 610 MB. Then, in the launcher, turn on
-**HD Texture Packs** in the **Mods** page, and choose OpenGL and an internal resolution of 4x or more. The pack is game
-data from your disc: keep it for yourself.
+Then turn on **HD Texture Packs** in the **Mods** page.
+</details>
 
 > [!NOTE]
 > The release kits have the engine fixes this pack needs. A build from the source of the `main` branch does not yet: it showed
@@ -223,7 +232,7 @@ folder and use an unmodified image. The Japanese and American versions are not s
 <details>
 <summary><b>The HD textures do not show</b></summary>
 
-Check that **HD Texture Packs** is on in the **Mods** page, that the renderer is OpenGL, and that the pictures are in
+Check that **HD Textures (from your disc)** is on in the **Mods** page, that the renderer is OpenGL, and that the pictures are in
 `mods/texture-packs/SLES-03735/dbfb-texture-replacements`, beside the game. A save state made without the pack shows the
 original textures until the next screen loads.
 </details>
@@ -288,6 +297,8 @@ disc, the overlays and the textures work.
 - **[psxrecomp and recomp-ui](https://github.com/RetroPortingToolKit)**: the recompiler, the runtime and the launcher.
 - **[OpenBIOS](https://github.com/pcsx-redux/nugget/tree/main/openbios)** (PCSX-Redux): the free PlayStation BIOS.
 - **[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)**: the model of the second HD pass.
+- **[Gregware-p](https://github.com/Gregware-p)**: found and fixed the fault that made the HD step hang on Windows
+  ([MicroMachinesV3Recomp#3](https://github.com/BenGlut/MicroMachinesV3Recomp/pull/3)).
 
 ## License
 

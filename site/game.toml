@@ -37,7 +37,8 @@ windows = "built"
 linux = "built"
 
 [hd]
-method = "command"
+method = "switch"
+switch = "HD Textures (from your disc)"
 command = "python3 tools/assets/dbfb_hdpack.py \"path/to/your disc.cue\" --out build-release/mods/texture-packs/SLES-03735 --ai"
 ai_pass = true
 time = "6 to 8 minutes"
@@ -55,6 +56,15 @@ text = "HD textures made from your own disc"
 [[adds]]
 id = "speed"
 text = "The original speed, in fights too"
+
+[[mods]]
+id = "dbfb.hd-textures"
+name = "HD Textures (from your disc)"
+text = "Makes HD textures from your own disc, once, then uses them"
+since = "0.2.0"
+tested = "macOS"
+experimental = false
+offline_only = false
 
 [[controls]]
 pad = "D-pad left / right"
