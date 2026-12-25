@@ -6,12 +6,34 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/BenGlut/DragonBallFinalBoutRecomp/releases/latest"><img src="https://img.shields.io/github/v/release/BenGlut/DragonBallFinalBoutRecomp?label=download&style=for-the-badge&color=2f6fd6" alt="Download the latest release"></a>
-  <a href="https://github.com/BenGlut/DragonBallFinalBoutRecomp/releases"><img src="https://img.shields.io/github/downloads/BenGlut/DragonBallFinalBoutRecomp/total?style=for-the-badge&color=555" alt="Downloads"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/final-bout/install/macos/"><img src="docs/readme/macos.svg" height="44" alt="Install on macOS"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/final-bout/install/windows/"><img src="docs/readme/windows.svg" height="44" alt="Install on Windows"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/final-bout/install/linux/"><img src="docs/readme/linux.svg" height="44" alt="Install on Linux"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/final-bout/"><img src="docs/readme/guide.svg" height="44" alt="The step-by-step guide"></a>
+  <a href="https://discord.gg/Ad9BwSzctP"><img src="docs/readme/discord.svg" height="44" alt="Join the Discord"></a>
 </p>
 
 <p align="center">
-  <b>First time?</b> The step-by-step guide:
+  <a href="https://github.com/BenGlut/DragonBallFinalBoutRecomp/releases/latest"><img src="https://img.shields.io/github/v/release/BenGlut/DragonBallFinalBoutRecomp?label=version&color=e8842b" alt="Latest version"></a>
+  <a href="https://github.com/BenGlut/DragonBallFinalBoutRecomp/releases"><img src="https://img.shields.io/github/downloads/BenGlut/DragonBallFinalBoutRecomp/total?color=555" alt="Downloads"></a>
+</p>
+
+<p align="center">
+  <img src="docs/readme/hero.webp" alt="Pan fights Boo. A line moves across the picture: original textures on its left, DualPass HD textures on its right" width="760">
+</p>
+
+<p align="center"><sub>Recorded from this port. Left of the line: the original textures. Right: <b>DualPass HD</b>, made from your own disc.</sub></p>
+
+<div align="center">
+
+| <img src="docs/readme/hd.svg" width="36" height="36" alt=""> | <img src="docs/readme/resolution.svg" width="36" height="36" alt=""> | <img src="docs/readme/speed.svg" width="36" height="36" alt=""> | <img src="docs/readme/players.svg" width="36" height="36" alt=""> | <img src="docs/readme/start.svg" width="36" height="36" alt=""> |
+|:---:|:---:|:---:|:---:|:---:|
+| **HD textures** | **High resolution** | **Original speed** | **2 players** | **No BIOS to find** |
+
+</div>
+
+<p align="center">
+  The guide in your language:
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/final-bout/">English</a> ·
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/fr/games/final-bout/">Français</a> ·
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/de/games/final-bout/">Deutsch</a> ·
@@ -23,12 +45,6 @@
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/zh/games/final-bout/">中文</a> ·
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ja/games/final-bout/">日本語</a>
 </p>
-
-<p align="center">
-  <img src="docs/screenshots/fights.gif" alt="Four fights: Pan against Boo, Trunks against Gohan, young Goku against Cell, Vegeta against Piccolo" width="480">
-</p>
-
-<p align="center"><sub>Four fights, played by the computer on both sides. Captured from this port at 1280x960, with the HD textures.</sub></p>
 
 > [!IMPORTANT]
 > **You need your own copy of the game.** No game data is stored here: no code, no artwork file and no
@@ -72,15 +88,15 @@
 
 ## What works
 
-| | |
-|---|---|
-| **Battle** | Against the computer or a second player. The ten characters of the select screen were each seen in a fight |
-| **Tournament** | Eight fighters, the bracket and the first fight |
-| **Build-up** | Raise your own fighter; memory-card save and load |
-| **Picture** | Higher internal resolution (tested at 1280x960), OpenGL, HD textures |
-| **Speed** | The original speed of the European disc, measured in a fight, with and without the HD textures. The screen shows 50 pictures per second; as on the PlayStation, a fight draws 25 new ones and shows each twice |
-| **Sound** | Music, voices and effects; no gap in a 21,000-picture test session |
-| **BIOS** | None to find: the free OpenBIOS is built in |
+| | | |
+|---|---|---|
+| <img src="docs/readme/i-controls.svg" width="24" height="24" alt=""> | **Battle** | Against the computer or a second player. The ten characters of the select screen were each seen in a fight |
+| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Tournament** | Eight fighters, the bracket and the first fight |
+| <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Build-up** | Raise your own fighter; memory-card save and load |
+| <img src="docs/readme/i-resolution.svg" width="24" height="24" alt=""> | **Picture** | Higher internal resolution (tested at 1280x960), OpenGL, HD textures |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | The original speed of the European disc, measured in a fight, with and without the HD textures. The screen shows 50 pictures per second; as on the PlayStation, a fight draws 25 new ones and shows each twice |
+| <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | Music, voices and effects; no gap in a 21,000-picture test session |
+| <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
 This is an **early version, tested on macOS (Apple Silicon) only**. A whole tournament, the ending, the
 hidden characters and long sessions are not tested yet. [ROADMAP.md](ROADMAP.md) lists every check and what comes next.
@@ -278,3 +294,15 @@ disc, the overlays and the textures work.
 
 This is an unofficial fan project, not affiliated with or endorsed by the owners of Dragon Ball or of the game. Names and
 pictures belong to their owners. No game data is distributed here: use a disc you own.
+
+<!-- retcomm-readme-raid -->
+---
+
+<p align="center">
+  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
+</p>
+<!-- /retcomm-readme-raid -->
