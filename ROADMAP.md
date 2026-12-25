@@ -10,8 +10,11 @@
 - Build-up: new character, one full fight, memory-card save, load after a restart.
 - Options: the screen opens and the gauge setting can be entered.
 - The demonstration fight after the opening movie, and fights with the computer on both sides (see NOTES.md).
-- HD textures made from the player's disc (`tools/assets/dbfb_hdpack.py`), 50 frames/s; needs engine fixes that are not in the
-  pinned framework yet (see NOTES.md).
+- HD textures made from the player's disc (`tools/assets/dbfb_hdpack.py`), 50 frames/s; the kits have the engine fixes it needs,
+  the framework pinned on `main` does not yet (see NOTES.md).
+- Release 0.1.0: setup kits for macOS, Windows and Linux without game data. The macOS kit was installed through its setup window
+  (3 minutes), one full fight was played in it with HD textures at 49.7 frames/s; the Windows and Linux kits were built and checked
+  by GitHub, the Windows one also starts there. Nobody has played on those two yet.
 - Fresh recursive clone built with `--mode release`: starts and reaches the game (no fight played with it).
 
 ## Fails
@@ -22,14 +25,15 @@
 ## Not tested
 
 - A whole tournament, the other three Build-up icons, Build up the Tournament, most options, the hidden characters.
-- The end of the game and its credits, the second memory card, the launcher window, a real controller, long sessions.
-- Windows and Linux.
+- The end of the game and its credits, the second memory card, a real controller, long sessions.
+- Playing on Windows and Linux; saving and loading in a kit (checked with a source build).
 
 ## Next steps
 
 1. List the project in the psxrecomp README (needs the owner's go-ahead).
 2. Return to psxrecomp master when it takes the recomp-image-core fix.
 3. Widescreen: find the fight camera and check whether it uses the GTE; keep the health bars at the edges.
-4. HD textures: get the engine fixes into the framework used here, then a one-click mod in the launcher.
+4. HD textures: measure psxrecomp #1180 (smaller pictures in memory, all ready before the fight) for 0.1.1, then a one-click
+   switch in the launcher.
 5. Mods: a "watch" mode (computer against computer), faster loading.
-6. Setup kits without game data for macOS, Windows and Linux, then a first release.
+6. A whole tournament and the ending, then a session of an hour.

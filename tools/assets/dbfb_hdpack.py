@@ -4,7 +4,7 @@ Python 3, standard library only.
 
   dbfb_hdpack.py <disc.cue | disc.bin> --out <pack dir> [--ai [<Real-ESRGAN dir>]] [--jobs N]
 
-TwoPass HD: every texture is made 4 times larger. The pack goes into the game's texture pack folder
+TwinPass HD: every texture is made 4 times larger. The pack goes into the game's texture pack folder
 (mods/texture-packs/SLES-03735). Keep it on your machine: it is made from the game's artwork. This tool contains no game data.
 
 Pass 1 (always): Scale2x with a colour tolerance. It rounds the outlines and only moves existing colours.

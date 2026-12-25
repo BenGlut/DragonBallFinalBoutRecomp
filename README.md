@@ -6,13 +6,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/BenGlut/DragonBallFinalBoutRecomp/releases"><img src="https://img.shields.io/badge/download-in%20preparation-f28c1e?style=for-the-badge" alt="Download: in preparation"></a>
-  <a href="#build-it-in-three-steps"><img src="https://img.shields.io/badge/macOS-playable-2ea44f?style=for-the-badge&logo=apple&logoColor=white" alt="macOS: playable"></a>
-  <a href="https://github.com/RetroPortingToolKit/psxrecomp"><img src="https://img.shields.io/badge/made%20with-psxrecomp-2f6fd6?style=for-the-badge" alt="Made with psxrecomp"></a>
+  <a href="https://github.com/BenGlut/DragonBallFinalBoutRecomp/releases/latest"><img src="https://img.shields.io/github/v/release/BenGlut/DragonBallFinalBoutRecomp?label=download&style=for-the-badge&color=2f6fd6" alt="Download the latest release"></a>
+  <a href="https://github.com/BenGlut/DragonBallFinalBoutRecomp/releases"><img src="https://img.shields.io/github/downloads/BenGlut/DragonBallFinalBoutRecomp/total?style=for-the-badge&color=555" alt="Downloads"></a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/fights.gif" alt="Four fights: Pan against Boo, Trunks against Gohan, young Goku against Cell, Vegeta against Piccolo" width="720">
+  <b>First time?</b> The step-by-step guide:
+  <a href="https://benglut.github.io/games/final-bout/">English</a> ·
+  <a href="https://benglut.github.io/fr/games/final-bout/">Français</a> ·
+  <a href="https://benglut.github.io/de/games/final-bout/">Deutsch</a> ·
+  <a href="https://benglut.github.io/es/games/final-bout/">Español</a> ·
+  <a href="https://benglut.github.io/it/games/final-bout/">Italiano</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/fights.gif" alt="Four fights: Pan against Boo, Trunks against Gohan, young Goku against Cell, Vegeta against Piccolo" width="480">
 </p>
 
 <p align="center"><sub>Four fights, played by the computer on both sides. Captured from this port at 1280x960, with the HD textures.</sub></p>
@@ -25,12 +33,11 @@
 
 - [What it looks like](#what-it-looks-like)
 - [What works](#what-works)
-- [Releases](#releases)
-- [Build it in three steps](#build-it-in-three-steps)
+- [Play in four steps](#play-in-four-steps)
 - [Controls](#controls)
 - [HD textures](#hd-textures)
 - [Troubleshooting](#troubleshooting)
-- For developers: [framework](#framework), [repository layout](#repository-layout)
+- For developers: [build from source](#build-from-source), [framework](#framework), [repository layout](#repository-layout)
 - [Credits](#credits), [license](#license) and [legal](#legal)
 
 ## What it looks like
@@ -38,7 +45,7 @@
 ### The textures: original, then HD
 
 <p align="center">
-  <img src="docs/screenshots/hd-textures.gif" alt="The same fights with the original textures on the left and the HD textures on the right" width="640">
+  <img src="docs/screenshots/hd-textures.gif" alt="The same fights with the original textures on the left and the HD textures on the right" width="480">
 </p>
 
 <p align="center"><sub>The same moments of the same fights. Left of the line: the original textures. Right: the HD pack.</sub></p>
@@ -46,7 +53,7 @@
 ### Leave it alone and it fights by itself
 
 <p align="center">
-  <img src="docs/screenshots/demo.gif" alt="The demonstration fight that starts after the opening movie: Goku against Pan" width="640">
+  <img src="docs/screenshots/demo.gif" alt="The demonstration fight that starts after the opening movie: Goku against Pan" width="480">
 </p>
 
 <p align="center"><sub>Do not touch anything after the opening movie: the game plays this fight, Goku against Pan.<br>The words "GAME OVER" belong to the original game: it shows them over every demonstration.</sub></p>
@@ -73,32 +80,40 @@
 This is an **early version, tested on macOS (Apple Silicon) only**. A whole tournament, the ending, the
 hidden characters and long sessions are not tested yet. [ROADMAP.md](ROADMAP.md) lists every check and what comes next.
 
-## Releases
+## Play in four steps
 
-There is **no download yet**. The first release is in preparation: a kit for macOS, Windows and Linux that asks for
-your disc on its first start and builds the game by itself. It will appear on the
-**[releases page](https://github.com/BenGlut/DragonBallFinalBoutRecomp/releases)**. To be told, click **Watch**,
-then **Custom**, then **Releases** at the top of this page.
+### 1. Download the game for your system
 
-Until then, the three steps below take a few minutes.
+| <img src="https://img.shields.io/badge/-macOS-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS"> | <img src="https://img.shields.io/badge/-Windows-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows"> | <img src="https://img.shields.io/badge/-Linux-FCC624?style=flat-square&logo=linux&logoColor=black" alt="Linux"> |
+|:---:|:---:|:---:|
+| Apple Silicon (M1 or newer), macOS 13+ | Windows 10 / 11, 64-bit | x64 |
+| `…-macos-arm64.zip` | `…-windows-x64.zip` | `…-linux-x64.zip` |
+| **Played** | Built and checked automatically, not yet played | Built and checked automatically, not yet played |
 
-## Build it in three steps
+All three are on the **[latest release page](https://github.com/BenGlut/DragonBallFinalBoutRecomp/releases/latest)**. Unzip
+yours into a folder of its own, for example `Documents/Final Bout`.
 
-### 1. Have your disc image ready
+### 2. Have your disc image ready
 
-You need the **European (PAL) disc, SLES-03735**, as a **CUE + BIN** image:
+You need the **European (PAL) disc, SLES-03735**, as a **CUE + BIN** image. Keep the two files side by side:
 
 ```
 Dragon Ball - Final Bout (Europe).cue
 Dragon Ball - Final Bout (Europe).bin
 ```
 
-To make one from your own disc, use [redumper](https://github.com/superg/redumper) with a CD drive. Keep the two files
-side by side. The disc has a single track; the MD5 of the `.bin` is `89022642b1435d3e3193484449065a93`.
+To make one from your own disc, use [redumper](https://github.com/superg/redumper) with a CD drive. The disc has a single
+track; the MD5 of the `.bin` is `89022642b1435d3e3193484449065a93`.
 
-### 2. Install the build tools (once)
+### 3. Install the build tools (once)
 
-You need a C/C++ compiler, CMake, Ninja and **Python 3.11 or newer**. On macOS, with [Homebrew](https://brew.sh):
+The game is compiled on your computer, so it needs a C compiler and a few tools.
+
+| System | What to do |
+|---|---|
+| **macOS** | Open **Terminal** and run the two lines below. The first one opens an Apple installer: click *Install*. The second needs [Homebrew](https://brew.sh). |
+| **Windows** | Nothing: on the first start, the setup offers to download a portable toolchain (CMake, Clang, Python) for you. |
+| **Linux** | Install `cmake`, `ninja`, `python3` (3.11 or newer) and `gcc`/`g++` (or `clang`) from your package manager. |
 
 ```bash
 xcode-select --install
@@ -108,26 +123,27 @@ xcode-select --install
 brew install cmake ninja python
 ```
 
-### 3. Build and play
+### 4. Start the game and let it build itself
 
-```bash
-git clone --recursive https://github.com/BenGlut/DragonBallFinalBoutRecomp.git
-```
+1. In the folder you unzipped, open **`Dragon_Ball_Final_Bout`** (`Dragon_Ball_Final_Bout.exe` on Windows).
+2. The **First-run setup** opens:
+   - **PlayStation BIOS**: leave it as it is. The free OpenBIOS is included.
+   - **Disc image**: click **Browse Disc** and choose your `.cue` file.
+   - Click **Generate & rebuild…**
+3. Wait while the game is built: about **3 minutes** on an Apple Silicon Mac. The launcher then restarts by itself.
+4. Click **Confirm BIOS and Disc**, then **▶ PLAY**. From then on, opening `Dragon_Ball_Final_Bout` goes straight to the launcher.
 
-```bash
-cd DragonBallFinalBoutRecomp
-```
+Your saves are the memory cards in **`build-release/saves`** (`card1.mcd`, `card2.mcd`), inside the folder you unzipped. If that
+folder does not exist, look in `saves`, beside the program. For a new version, unzip it into a new folder, run the setup again,
+then copy your old card files into the same place of the new one. Keep the old folder until you have seen your saves in the new
+version.
 
-```bash
-python3 psxrecomp/tools/title.py build --project-root . --mode quick --cmake-arg=-DCMAKE_BUILD_TYPE=Release --jobs 3 --disc "/path/to/Dragon Ball - Final Bout (Europe).cue"
-```
-
-```bash
-build/quick/Dragon_Ball_Final_Bout
-```
-
-The build takes about 3 minutes on an Apple Silicon Mac. In the launcher, choose your `.cue` file and press **Play**.
-Your saves are in the `saves` folder of the repository.
+> [!TIP]
+> **macOS says the app "cannot be opened" or "is damaged"?** The download is not signed by Apple. In Terminal, run this once
+> on the folder you unzipped (adjust the path), then open the game again:
+> ```bash
+> xattr -dr com.apple.quarantine ~/Documents/"Final Bout"
+> ```
 
 ## Controls
 
@@ -149,25 +165,27 @@ Every key can be changed in the launcher's **Controller** page.
 ## HD textures
 
 [`tools/assets/dbfb_hdpack.py`](tools/assets/dbfb_hdpack.py) reads the pictures on **your** disc and makes them four
-times larger, in two passes:
+times larger, in two passes. We call it **TwinPass HD**:
 
 1. **Clean-up.** The outlines of the drawing are rounded, without adding any new colour.
 2. **AI.** [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) smooths the fighters and the arenas. It is optional, and
    downloaded once (about 50 MB).
 
+Once the game is built, open a terminal in the folder you unzipped and run (on Windows, `python` instead of `python3`):
+
 ```bash
-python3 tools/assets/dbfb_hdpack.py "/path/to/Dragon Ball - Final Bout (Europe).cue" --out build/quick/mods/texture-packs/SLES-03735 --ai
+python3 tools/assets/dbfb_hdpack.py "/path/to/Dragon Ball - Final Bout (Europe).cue" --out build-release/mods/texture-packs/SLES-03735 --ai
 ```
 
-It takes about 8 minutes on an Apple Silicon Mac and uses about 610 MB. Then, in the launcher, turn on
+It takes 6 to 8 minutes on an Apple Silicon Mac and uses about 610 MB. Then, in the launcher, turn on
 **HD Texture Packs** in the **Mods** page, and choose OpenGL and an internal resolution of 4x or more. The pack is game
 data from your disc: keep it for yourself.
 
 > [!NOTE]
-> The pictures on this page were made with a newer version of the engine. The one this repository uses today loads the pack
-> too, but keeps the original textures in part of a fight. The fixes are
-> [proposed to psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp/pulls?q=is%3Apr+author%3ABenGlut) and will come
-> with the first release.
+> The release kits have the engine fixes this pack needs. A build from the source of the `main` branch does not yet: it showed
+> the HD version of only about one texture in five during a fight. The same correction is waiting in psxrecomp, in
+> [pull request 1180](https://github.com/RetroPortingToolKit/psxrecomp/pull/1180) by [Gregware-p](https://github.com/Gregware-p),
+> with other improvements to HD packs.
 
 ## Troubleshooting
 
@@ -192,6 +210,34 @@ original textures until the next screen loads.
 [Open an issue](https://github.com/BenGlut/DragonBallFinalBoutRecomp/issues) with your system, the step where it stops and
 the last lines shown in the terminal.
 </details>
+
+## Build from source
+
+The kit is the simple way to play. To work on the project, build the `main` branch with the tools of step 3:
+
+```bash
+git clone --recursive https://github.com/BenGlut/DragonBallFinalBoutRecomp.git
+```
+
+```bash
+cd DragonBallFinalBoutRecomp
+```
+
+```bash
+python3 psxrecomp/tools/title.py build --project-root . --mode quick --cmake-arg=-DCMAKE_BUILD_TYPE=Release --jobs 3 --disc "/path/to/Dragon Ball - Final Bout (Europe).cue"
+```
+
+```bash
+build/quick/Dragon_Ball_Final_Bout
+```
+
+It takes about 3 minutes on an Apple Silicon Mac. The saves are then in the `saves` folder of the repository, and an HD pack
+goes to `build/quick/mods/texture-packs/SLES-03735`.
+
+**Release kits** are built from the [`release`](https://github.com/BenGlut/DragonBallFinalBoutRecomp/tree/release) branch,
+with [BenGlut/psxrecomp, branch `dragon-ball-final-bout-kit`](https://github.com/BenGlut/psxrecomp/tree/dragon-ball-final-bout-kit).
+psxrecomp itself no longer makes kits that build the game on the player's computer; its present way ships compiled game code,
+which this project does not do.
 
 ## Framework
 

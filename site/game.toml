@@ -1,0 +1,100 @@
+schema = 1
+id = "final-bout"
+name = "Dragon Ball - Final Bout Recompiled"
+original = "Dragon Ball - Final Bout"
+year = 1997
+serial = "SLES-03735"
+region = "Europe (PAL)"
+languages = ["en"]
+summary = "The 3D fighting game, in high resolution, with HD textures made from your own disc."
+saves = "build-release/saves"
+after_build = ["Confirm BIOS and Disc", "PLAY"]
+
+[image]
+cue = 1
+bin = 1
+chd = false
+note = ""
+
+[exe]
+macos = "Dragon_Ball_Final_Bout"
+windows = "Dragon_Ball_Final_Bout.exe"
+linux = "Dragon_Ball_Final_Bout"
+
+[tools]
+macos = ["xcode-select --install", "brew install cmake ninja python"]
+windows = []
+linux = ["cmake", "ninja", "python3 (3.11 or newer)", "gcc/g++ or clang"]
+
+[build]
+time = "about 3 minutes"
+memory = ""
+measured_on = "Apple Silicon Mac"
+
+[systems]
+macos = "played"
+windows = "built"
+linux = "built"
+
+[hd]
+method = "command"
+command = "python3 tools/assets/dbfb_hdpack.py \"path/to/your disc.cue\" --out build-release/mods/texture-packs/SLES-03735 --ai"
+ai_pass = true
+time = "6 to 8 minutes"
+size = "about 610 MB"
+needs = ["OpenGL", "internal resolution 4x or more", "a graphics card with Vulkan or Metal for the second pass"]
+
+[[adds]]
+id = "resolution"
+text = "A sharper picture: higher internal resolution"
+
+[[adds]]
+id = "hd"
+text = "HD textures made from your own disc"
+
+[[adds]]
+id = "speed"
+text = "The original 50 pictures per second, in fights too"
+
+[[controls]]
+pad = "D-pad left / right"
+action = "Walk"
+
+[[controls]]
+pad = "D-pad up / down"
+action = "Jump / crouch"
+
+[[controls]]
+pad = "Square"
+action = "Punch"
+
+[[controls]]
+pad = "Circle"
+action = "Kick"
+
+[[controls]]
+pad = "Triangle"
+action = "Energy attack"
+
+[[controls]]
+pad = "Cross"
+action = "Confirm in the menus"
+
+[[status]]
+area = "Opening movie, menus, fights, music and voices"
+state = "Works"
+
+[[status]]
+area = "Memory card: save and load"
+state = "Works"
+
+[[status]]
+area = "Speed"
+state = "Full speed (50 Hz)"
+
+[[status]]
+area = "A whole tournament, the ending, hidden characters"
+state = "Not tested yet"
+
+[[known_issues]]
+text = "With HD textures, the original pictures can show for a moment at the start of a fight."
