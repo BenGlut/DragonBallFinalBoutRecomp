@@ -17,13 +17,15 @@ def colours():
     assert [set(p) for p in planes] == [{96}, {128}, {200}], 'keep_colour() left a colour shift'
 
 def damage():
-    """a graphics card that returns noise or stripes for a part of a picture: the area keeps pass 1, a good one gets pass 2"""
+    """a graphics card that returns noise or stripes for a part of a picture: the area keeps pass 1, a good one gets pass 2.
+    The last case is a patch of 8 x 8 texels across four large squares: only the small squares see it"""
     rnd = random.Random(1); w = h = 32                                                      # texels, in two areas with a palette each
     pals = [tuple(0x8000 | (k * 2 + 1) * (1 << 5 * i) | 0x0c63 for k in range(16)) for i in (0, 1)]
     img = bytes((x // 4 + y // 8) % 8 * 17 for y in range(h) for x in range(w // 2)); cells = ({(0, 0), (0, 1)}, {(1, 0), (1, 1)})
     job = dict(crc=1, mode=0, w=w // 4, h=h, img=img, pals=pals, cells=dict(zip(pals, cells)), part={}, effect=False)
     names = [hd.area_name(job, *a) for a in hd.areas(job)]
-    for spoil in (None, lambda v, y: rnd.randrange(256), lambda v, y: 255 - 85 * (y % 4)):
+    noise = lambda v, y: rnd.randrange(256)
+    for spoil, box in ((None, None), (noise, (-99, 0, 999, 40)), (lambda v, y: 255 - 85 * (y % 4), (-99, 0, 999, 40)), (noise, (16, 16, 48, 48))):   # box: pixels of the area
         with tempfile.TemporaryDirectory() as t:
             src, dst, out = (os.path.join(t, d) for d in ('src', 'dst', 'out'))
             for d in (src, src + '-colours', dst, out): os.makedirs(d)
@@ -32,15 +34,15 @@ def damage():
                 W, H, _, b = hd.read_png(os.path.join(src, name)); o = hd.PAD * 4; rows = []
                 for y in range(H * 2):
                     row = bytearray(b''.join(b[(y // 2 * W + x) * 4:(y // 2 * W + x) * 4 + 4] * 2 for x in range(W)))
-                    if spoil and not i and o <= y < o + 40:
+                    if spoil and not i and o + box[1] <= y < o + box[3]:
                         for x in range(len(row)):
-                            if x % 4 < 3: row[x] = spoil(row[x], y)
+                            if x % 4 < 3 and box[0] <= x // 4 - o < box[2]: row[x] = spoil(row[x], y)
                     rows.append(bytes(row))
                 hd.png(os.path.join(dst, name), W * 2, H * 2, b''.join(rows))
             bad = hd.ai_after((job, src, dst, out)); made = sorted(os.listdir(out)); good = sorted('%08x-%08x.png' % (1, hd.pal_crc(p)) for p, _, _ in hd.areas(job)[1 if spoil else 0:])
             assert (bad, made) == (1 if spoil else 0, good), 'damaged areas: %d, pictures: %s' % (bad, made)
             if not spoil:
-                names2, most = hd.check_old((job, out)); assert sorted(names2) == good and most < 20, 'a good pack is refused: %r' % most
+                names2, most = hd.check_old((job, out)); assert sorted(names2) == good and most < .4, 'a good pack is refused: %r' % most
 
 def moves(t, source, out, name):
     """in 0.1.0 the pack was in the player's own folder. An unchanged one moves; one with an added or changed picture, or that this tool

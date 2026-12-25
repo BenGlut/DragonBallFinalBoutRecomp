@@ -353,27 +353,34 @@ def shown(box, cells):
     x0, y0, w, h = box
     return [(0, 0, w, h)] if cells is None else [(x * 16 - x0, y * 16 - y0, min(16, w - x * 16 + x0), min(16, h - y * 16 + y0)) for x, y in cells]
 
-DAMAGED = 55     # 8 bit levels, see worst(). Of 929 good areas one reaches 48 and the others stay under 39; noise gives 64 or more
+DAMAGED = 55, 70     # levels out of 255, in the worst square of 8 x 8 texels and of 4 x 4, see worst()
 def worst(b, stride, at, src, W, rows, seen=None):
-    """how far the model's picture is from the picture it was given: the average difference in the worst square of 8 x 8 texels. Some
-    graphics cards return noise or stripes for a part of a picture and report no error.
+    """how far the model's picture is from the picture it was given, over 1: damaged. Some graphics cards return noise or stripes for a
+    part of a picture and report no error. The average difference is taken in squares of 8 x 8 and 4 x 4 texels, and the larger share of
+    its limit counts. The good areas of this game reach 48 and 64.3 (thin lines weigh more in a small square), a square of noise gives 64
+    or more. The small squares find a damaged patch that a large one hides in its average.
     b: three planes at x4, src: the same picture before the model, three planes at x2 with the border, seen: plane, 1 where b counts"""
     most = 0
     for x0, y0, w, h in rows:
+        cols = (w + 3) // 4
         for y in range(0, h, 8):
-            err = [0] * ((w + 7) // 8); n = [0] * len(err)
-            for r in range((y0 + y) * 4, (y0 + min(y + 8, h)) * 4):
-                i = at + r * stride + x0 * 4; q = (r // 2 + 2 * PAD) * W + (x0 + PAD) * 2
-                for p in (0, 1):                                 # every pixel of src became two pixels in this row
-                    see = seen and seen[i + p:i + w * 4:2]
-                    if see: n = [v + sum(see[k * 16:k * 16 + 16]) for k, v in enumerate(n)]
-                    for k in range(3):
-                        d = list(map(abs, map(operator.sub, b[k][i + p:i + w * 4:2], src[k][q:q + w * 2])))
-                        if see: d = list(map(operator.mul, d, see))
-                        err = [v + sum(d[k * 16:k * 16 + 16]) for k, v in enumerate(err)]
-            for k, v in enumerate(err):
-                m = n[k] if seen else 16 * min(8, w - k * 8) * min(8, h - y)
-                if m >= 256: most = max(most, v / (3 * m))
+            E = [0] * ((w + 7) // 8); N = [0] * len(E)
+            for v in range(y, min(y + 8, h), 4):
+                err = [0] * cols; n = [0] * cols if seen else [16 * min(4, w - k * 4) * min(4, h - v) for k in range(cols)]
+                for r in range((y0 + v) * 4, (y0 + min(v + 4, h)) * 4):
+                    i = at + r * stride + x0 * 4; q = (r // 2 + 2 * PAD) * W + (x0 + PAD) * 2
+                    for p in (0, 1):                             # every pixel of src became two pixels in this row
+                        see = seen and seen[i + p:i + w * 4:2]
+                        if see: n = [m + sum(see[k * 8:k * 8 + 8]) for k, m in enumerate(n)]
+                        for k in range(3):
+                            d = list(map(abs, map(operator.sub, b[k][i + p:i + w * 4:2], src[k][q:q + w * 2])))
+                            if see: d = list(map(operator.mul, d, see))
+                            err = [e + sum(d[k * 8:k * 8 + 8]) for k, e in enumerate(err)]
+                for k, (e, m) in enumerate(zip(err, n)):
+                    E[k // 2] += e; N[k // 2] += m
+                    if m >= 64: most = max(most, e / (3 * m * DAMAGED[1]))
+            for e, m in zip(E, N):
+                if m >= 256: most = max(most, e / (3 * m * DAMAGED[0]))
     return most
 
 def ai_after(a):
@@ -394,7 +401,7 @@ def ai_after(a):
             W, H, c, b = read_png(p); o = PAD * 4
             if (W, H) != ((bw + 2 * PAD) * 4, (bh + 2 * PAD) * 4): raise ValueError('unexpected size: ' + p)
             name = os.path.basename(p); rows = shown((x0, y0, bw, bh), cells); sw, _, sc, sb = read_png(os.path.join(src, name))
-            if worst([b[k::c] for k in range(3)], W, o * W + o, [sb[k::sc] for k in range(3)], sw, rows) > DAMAGED: bad += 1; continue
+            if worst([b[k::c] for k in range(3)], W, o * W + o, [sb[k::sc] for k in range(3)], sw, rows) > 1: bad += 1; continue
             good += 1
             with open(os.path.join(src + '-colours', name[:-4])) as f: want = {tuple(k): v for k, v in json.load(f)}
             b = [bytearray(b[k::c]) for k in range(3)]; own = cells and {(x - x0 // 16, y - y0 // 16) for x, y in cells}
@@ -506,7 +513,7 @@ def write_ini(folder, passes, failed):
         f.write('; Dragon Ball - Final Bout HD textures, made by dbfb_hdpack.py from your own disc\n; version=%d passes=%d%s\n' % (VERSION, passes, ' ai=failed' if failed else ''))
 
 def check_old(a):
-    """compares the pass 2 pictures of one job in a finished pack with their source: (their names, the worst difference or None: not as expected)"""
+    """compares the pass 2 pictures of one job in a finished pack with their source: (their names, worst() or None: not as expected)"""
     job, folder = a; w, h, px = unpack(job); names = {}; most = 0
     for pal, box, cells in areas(job):
         got = model_input(job, pal, box, cells, px)
@@ -532,7 +539,7 @@ def upgrade(a, say, tmp, pool):
     want = {'%08x-%s.png' % (j['crc'], 'index' if j['pals'] else '00000000') for j in jobs}
     if passes == 2:
         for names, most in say.pool(pool.imap_unordered(check_old, [(j, images) for j in jobs]), len(jobs), .1, .95, 'Checking the pack'):
-            if most is None or most > DAMAGED: return None
+            if most is None or most > 1: return None
             want.update(names)
     if want != set(os.listdir(images)): return None
     say(.97, 'Installing the pack', True)
