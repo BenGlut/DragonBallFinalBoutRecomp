@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """selftest_hdpack.py: check dbfb_hdpack.py without any game data, on a made-up disc and made-up pictures. Used by the kit tests.
 With --ai it also downloads Real-ESRGAN and runs pass 2; a computer without a usable graphics card must fall back to pass 1."""
-import os, struct, subprocess, sys, tempfile, zlib
-here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
+import os, random, shutil, struct, subprocess, sys, tempfile, time, zlib
+here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here); sys.dont_write_bytecode = True
 import dbfb_hdpack as hd
 cpp = os.path.join(here, '..', '..', 'mods', 'plugins', 'dbfb_hd_textures.cpp')     # the launcher's copy of the version
 if os.path.isfile(cpp):
@@ -15,6 +15,59 @@ def colours():
     planes = [bytearray([v + d]) * (w * 4 * h * 4) for v, d in ((96, 5), (128, -7), (200, 3))]
     hd.keep_colour(planes, w * 4, 0, w * 4, h * 4, want, None)
     assert [set(p) for p in planes] == [{96}, {128}, {200}], 'keep_colour() left a colour shift'
+
+def damage():
+    """a graphics card that returns noise or stripes for a part of a picture: the area keeps pass 1, a good one gets pass 2"""
+    rnd = random.Random(1); w = h = 32                                                      # texels, in two areas with a palette each
+    pals = [tuple(0x8000 | (k * 2 + 1) * (1 << 5 * i) | 0x0c63 for k in range(16)) for i in (0, 1)]
+    img = bytes((x // 4 + y // 8) % 8 * 17 for y in range(h) for x in range(w // 2)); cells = ({(0, 0), (0, 1)}, {(1, 0), (1, 1)})
+    job = dict(crc=1, mode=0, w=w // 4, h=h, img=img, pals=pals, cells=dict(zip(pals, cells)), part={}, effect=False)
+    names = [hd.area_name(job, *a) for a in hd.areas(job)]
+    for spoil in (None, lambda v, y: rnd.randrange(256), lambda v, y: 255 - 85 * (y % 4)):
+        with tempfile.TemporaryDirectory() as t:
+            src, dst, out = (os.path.join(t, d) for d in ('src', 'dst', 'out'))
+            for d in (src, src + '-colours', dst, out): os.makedirs(d)
+            assert hd.ai_before((job, src)) == 2
+            for i, name in enumerate(names):                                               # the model: the same picture, twice as large
+                W, H, _, b = hd.read_png(os.path.join(src, name)); o = hd.PAD * 4; rows = []
+                for y in range(H * 2):
+                    row = bytearray(b''.join(b[(y // 2 * W + x) * 4:(y // 2 * W + x) * 4 + 4] * 2 for x in range(W)))
+                    if spoil and not i and o <= y < o + 40:
+                        for x in range(len(row)):
+                            if x % 4 < 3: row[x] = spoil(row[x], y)
+                    rows.append(bytes(row))
+                hd.png(os.path.join(dst, name), W * 2, H * 2, b''.join(rows))
+            bad = hd.ai_after((job, src, dst, out)); made = sorted(os.listdir(out)); good = sorted('%08x-%08x.png' % (1, hd.pal_crc(p)) for p, _, _ in hd.areas(job)[1 if spoil else 0:])
+            assert (bad, made) == (1 if spoil else 0, good), 'damaged areas: %d, pictures: %s' % (bad, made)
+            if not spoil:
+                names2, most = hd.check_old((job, out)); assert sorted(names2) == good and most < 20, 'a good pack is refused: %r' % most
+
+def moves(t, source, out, name):
+    """in 0.1.0 the pack was in the player's own folder. An unchanged one moves; one with an added or changed picture, or that this tool
+    did not make, stays as it is and a new pack is made"""
+    pic = lambda d, n=name: os.path.join(d, hd.IMAGES, n)
+    def old_pack(folder):
+        d = os.path.join(t, folder); shutil.copytree(out, d); os.makedirs(os.path.join(d, 'replacements')); ini = os.path.join(d, 'Hashes.ini')
+        with open(ini) as f: text = f.read()
+        with open(ini, 'w') as f: f.write(text.replace('version=%d' % hd.VERSION, 'version=1'))
+        return d
+    def move(old, new):
+        subprocess.run([sys.executable, os.path.join(here, 'dbfb_hdpack.py'), source, '--out', os.path.join(t, new), '--jobs', '2', '--moved-from', old], check=True, stdout=subprocess.DEVNULL)
+        assert os.listdir(pic(os.path.join(t, new), '')) == [name], 'the moved pack is not complete'
+        assert hd.info(os.path.join(t, new))[0] == hd.VERSION; return os.stat(pic(os.path.join(t, new))).st_ino
+    def content(d): return {f: open(pic(d, f), 'rb').read() for f in os.listdir(pic(d, ''))}
+    same = old_pack('same'); inode = os.stat(pic(same)).st_ino
+    assert move(same, 'new') == inode, 'the pack was made again instead of moved'
+    assert os.listdir(same) == ['replacements'], 'the old pack is still there: %r' % os.listdir(same)
+    changed = old_pack('changed'); added = old_pack('added'); other = old_pack('other'); theirs = old_pack('theirs')
+    with open(pic(changed), 'ab') as f: f.write(b'mine')
+    os.utime(pic(changed), (time.time() + 60,) * 2)
+    for f in (pic(added, '12345678-index.png'), pic(other, 'mine.png'), os.path.join(theirs, 'Hashes.ini')): open(f, 'w').close()
+    for k, d in enumerate((changed, added, other, theirs)):
+        before = content(d); move(d, 'stay-%d' % k); assert before == content(d) and os.path.isfile(os.path.join(d, 'Hashes.ini')), 'the pack of the player was touched: ' + d
+    move(changed, 'changed'); kept = [f for f in os.listdir(changed) if f.startswith('your-pictures-')]          # made again in the same folder
+    assert len(kept) == 1, "the player's pictures were not kept aside"
+    with open(os.path.join(changed, kept[0], name), 'rb') as f: assert f.read().endswith(b'mine')
 
 def background():
     """tiles that touch only in the picture are two drawings; tiles that also touch on the screen are one"""
@@ -49,7 +102,7 @@ def launcher(source, out, reference):
     assert 'cancelled' in say, 'closing stdin does not cancel'
 
 def main():
-    colours(); background()
+    colours(); background(); damage()
     with tempfile.TemporaryDirectory() as t:
         img = bytes((x * 7 + y * 3) & 255 for y in range(16) for x in range(8))                # 16 x 16, 4 bits per pixel
         pal = struct.pack('<16H', *[0] + [0x8000 | k * 2114 for k in range(1, 16)])
@@ -59,7 +112,7 @@ def main():
         with open(os.path.join(out, hd.IMAGES, '%08x-index.png' % zlib.crc32(img)), 'rb') as f: b = f.read(24)
         assert struct.unpack('>II', b[16:24]) == (64, 64), 'the picture is not 4 times larger'
         assert hd.is_ours(out), 'Hashes.ini is missing or not marked'
-        if '--ai' not in sys.argv: launcher(os.path.join(t, 'made-up.bin'), os.path.join(t, 'launcher-pack'), '%08x-index.png' % zlib.crc32(img))
+        if '--ai' not in sys.argv: moves(t, os.path.join(t, 'made-up.bin'), out, '%08x-index.png' % zlib.crc32(img)); launcher(os.path.join(t, 'made-up.bin'), os.path.join(t, 'launcher-pack'), '%08x-index.png' % zlib.crc32(img))
         with open(os.path.join(out, 'status.txt')) as f: status = f.read().strip()
         print(status)
         if '--ai' in sys.argv: assert 'pass 2 (AI)' in status or 'Real-ESRGAN failed' in status, 'Real-ESRGAN was not downloaded'
