@@ -201,7 +201,7 @@ Each picture becomes four times larger, in two passes. We call it **DualPass HD*
    checks every drawing that comes back from the graphics card: a damaged one, with noise or stripes, keeps pass 1.
 
 The pack has its own folder, `mods/texture-packs/SLES-03735-dualpass`, beside the game. A pack that you made with version 0.1.0,
-in the folder `SLES-03735`, is checked and moved there in about a minute. A pack that someone else made, or that you changed, is
+in the folder `SLES-03735`, is checked, corrected and moved there in about a minute. A pack that someone else made, or that you changed, is
 never touched: to load it, choose its folder in **HD Texture Packs** and turn that switch on. With both switches on, that pack is
 used. The pack made from your disc is game data: keep it for yourself.
 

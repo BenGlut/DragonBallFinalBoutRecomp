@@ -15,10 +15,12 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 
 ### Changed
 
-- TwinPass HD is now called DualPass HD. It is the same method, and it makes the same pictures.
+- TwinPass HD is now called DualPass HD. It is the same method.
 
 ### Fixed
 
+- HD textures: no more dark dots round smoke and shadows. The rounded outline no longer grows beside a see-through colour. Found in
+  Micro Machines V3. A pack made with 0.1.0 is corrected in place.
 - HD texture tool: its launcher mode no longer hangs on Windows. Found and fixed by Gregware-p in Micro Machines V3
   (BenGlut/MicroMachinesV3Recomp#3). The command of version 0.1.0 was not affected.
 
