@@ -39,7 +39,7 @@ linux = "built"
 [hd]
 method = "switch"
 switch = "HD Textures (from your disc)"
-command = "python3 tools/assets/dbfb_hdpack.py \"path/to/your disc.cue\" --out build-release/mods/texture-packs/SLES-03735 --ai"
+command = "python3 tools/assets/dbfb_hdpack.py \"path/to/your disc.cue\" --out build-release/mods/texture-packs/SLES-03735-twinpass --ai"
 ai_pass = true
 time = "6 to 8 minutes"
 size = "about 610 MB"

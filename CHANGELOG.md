@@ -8,6 +8,10 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 
 - HD textures with one switch: turn on **HD Textures (from your disc)** in the launcher's **Mods** page, and the pack is made with a
   progress bar and a Cancel button. Taken from Micro Machines V3 0.11.1. Tried with a real disc on macOS only.
+- The pack has its own folder, `mods/texture-packs/SLES-03735-twinpass`, and is loaded from there whatever folder is chosen in
+  **HD Texture Packs**. A pack made with 0.1.0 is checked and moved there; one that the player changed is not touched.
+- Every drawing that comes back from the AI pass is compared with the one it was made from. Some graphics cards return noise or
+  stripes without an error: such a drawing keeps pass 1, and above 5 % the whole pack does. Reported by Gregware-p.
 
 ### Fixed
 
