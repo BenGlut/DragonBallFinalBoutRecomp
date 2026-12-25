@@ -291,6 +291,8 @@ jobs:
         run: |
           set -euo pipefail
           ls -la kits
+          # A cell left "TO CHECK" is a test that nobody has done: do not publish it.
+          if grep -n 'TO CHECK' packaging/release/RELEASE_NOTES.md; then echo 'the release notes are not finished' >&2; exit 1; fi
           if ! gh release view "${RELEASE_TAG}" --repo "${REPO}" >/dev/null 2>&1; then
             gh release create "${RELEASE_TAG}" --repo "${REPO}" \
               --title "Dragon Ball - Final Bout Recompiled ${RELEASE_TAG#v}" \

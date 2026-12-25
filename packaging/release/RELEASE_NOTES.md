@@ -20,10 +20,10 @@ Unzip 0.2.0 in a new folder and build the game again. Copy `build-release/saves`
 
 | | macOS (Apple Silicon) | Windows x64 | Linux x64 |
 |---|---|---|---|
-| The kit is built, and its contents checked | Yes, automatically | Yes, automatically | Yes, automatically |
-| The HD tool, on made-up pictures | Yes | Yes, automatically | Yes, automatically |
-| The HD switch, with a real disc | Yes: 996 pictures | **No** | **No** |
-| A fight with the HD textures | Yes, at the original speed | **No** | **No** |
+| The kit is built, and its contents checked | TO CHECK | TO CHECK | TO CHECK |
+| The HD tool, on made-up pictures | TO CHECK | TO CHECK | TO CHECK |
+| The HD switch, with a real disc | TO CHECK | **No** | **No** |
+| A fight with the HD textures | TO CHECK | **No** | **No** |
 
 Reports from Windows and Linux are welcome in the [issues](https://github.com/BenGlut/DragonBallFinalBoutRecomp/issues).
 
