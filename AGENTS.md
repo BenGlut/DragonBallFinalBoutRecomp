@@ -11,6 +11,9 @@ Dragon Ball - Final Bout (Europe, SLES-03735) translated to native code with psx
   kit installed and played as a new player would, every placeholder filled, the owner's yes, the tag on `release`, then the README of `main`.
 - `main` follows psxrecomp; `release` holds the older layout that the kits need. Commits by BenGlut with the GitHub noreply address, no co-author line.
 - After a change of `tools/assets/dbfb_hdpack.py`: `python3 tools/assets/selftest_hdpack.py`.
+- Once in each clone: `git config core.hooksPath tools/hooks` (refuses to push a private address). Before a push: `python3 tools/checks.py`.
+- `tools/checks.py`, `tools/hooks/pre-push`, `.github/workflows/checks.yml` and `.github/ISSUE_TEMPLATE/` are made here and copied by the three
+  other games: raise the version in their first line when you change them.
 
 ## The public site
 
