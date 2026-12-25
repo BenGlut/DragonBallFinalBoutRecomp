@@ -28,6 +28,22 @@ def disc(path, name, data):
     with open(path, 'wb') as f:
         for s in sectors: f.write(bytes(24) + s + bytes(280))
 
+def launcher(source, out, reference):
+    """called as the launcher does, with stdin held open: it must finish, and stop when stdin closes (test after Gregware-p's for Micro Machines V3)"""
+    cmd = [sys.executable, os.path.join(here, 'dbfb_hdpack.py'), source, '--jobs', '2', '--launcher', '--out']
+    with tempfile.TemporaryFile() as log, subprocess.Popen(cmd + [out], stdin=subprocess.PIPE, stdout=log) as p:
+        try: p.wait(timeout=60)
+        except subprocess.TimeoutExpired: p.kill(); raise AssertionError('stalled with stdin open, as the launcher holds it') from None
+        log.seek(0); lines = log.read().splitlines()
+        assert p.returncode == 0 and lines and lines[-1].startswith(b'@1.000 '), 'launcher mode failed: %r' % lines[-3:]
+    a, b = (open(os.path.join(d, hd.IMAGES, reference), 'rb').read() for d in (out, os.path.join(os.path.dirname(out), 'pack')))
+    assert a == b, 'the launcher and the command line give different pictures'
+    say = subprocess.run([sys.executable, '-c', 'import sys, time; sys.path.insert(0, %r); import dbfb_hdpack as hd\n'
+                          'r = hd.Report(True); print("ready", flush=True)\n'
+                          'for i in range(100):\n time.sleep(.1)\n if r.stop: print("cancelled"); break' % here],
+                         stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30).stdout
+    assert 'cancelled' in say, 'closing stdin does not cancel'
+
 def main():
     colours(); background()
     with tempfile.TemporaryDirectory() as t:
@@ -39,6 +55,7 @@ def main():
         with open(os.path.join(out, hd.IMAGES, '%08x-index.png' % zlib.crc32(img)), 'rb') as f: b = f.read(24)
         assert struct.unpack('>II', b[16:24]) == (64, 64), 'the picture is not 4 times larger'
         assert hd.is_ours(out), 'Hashes.ini is missing or not marked'
+        if '--ai' not in sys.argv: launcher(os.path.join(t, 'made-up.bin'), os.path.join(t, 'launcher-pack'), '%08x-index.png' % zlib.crc32(img))
         with open(os.path.join(out, 'status.txt')) as f: status = f.read().strip()
         print(status)
         if '--ai' in sys.argv: assert 'pass 2 (AI)' in status or 'Real-ESRGAN failed' in status, 'Real-ESRGAN was not downloaded'
