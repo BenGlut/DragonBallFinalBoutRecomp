@@ -49,7 +49,7 @@ It stays resident; its BSS ends at 0x8003DE60. The first word of the EXE is the 
 | 0 | `STEP00.BIN` | 0x1F1C | 0x8003DF20 |
 | 1 | `STEP01.BIN` | 0x37890 | 0x80053074 |
 | 2 | `STEP02.BIN` | 0x1A2CC | 0x8004AB70 |
-| 3 | `STEP03.BIN` | 0x28406 | 0x80056BB8 (memory card texts, in French) |
+| 3 | `STEP03.BIN` | 0x28406 | 0x80056BB8 (memory cards; texts in English, plus unused-looking French ones) |
 | 4 | `STEP40.BIN` | 0x6C0E4 | 0x80053774 (the largest) |
 | 5 | `STEP999.BIN` | 0xCB60 | 0x8003E110 |
 
@@ -78,3 +78,13 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
 
 - Speed in a fight: 49.7 frames/s (PAL). Audio: 0 underruns; the drive is idle during the fight, so its sound comes from the SPU.
 - Interpreter: 553,122 instructions in about 9,100 frames (some 60 per frame), so nearly all code runs native.
+
+### Second test round (2026-12-25)
+
+- Menu: Battle (VS COM, VS MAN), Tournament (The Tournament, Build up the Tournament), Build-up (4 icons), Options.
+- Step value during a fight: 0x40 VS COM, 0x41 VS MAN, 0x42 Tournament, 0x44 Build-up. Step 0x30 / 0x31 are the card screens before
+  and after a Build-up fight.
+- Build-up saves one block, `BESLES-03735-000`, title "DBF 00GOKU LV001 BP00000". Load was checked after restarting the game.
+- Two test sessions, the longer one 21,027 frames: 0 audio underruns, 0 dispatch misses, about 44 interpreted instructions per frame.
+- Framework save states (debug command `savestate`, op save / load) work, also across a restart.
+- A fresh recursive clone builds with `--mode release` in under 3 minutes, and its executable reaches the game's entry point.

@@ -3,7 +3,8 @@
 Unofficial native port of **Dragon Ball - Final Bout (Europe)**, SLES-03735, made with the
 [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) static recompilation framework.
 
-**Status: early development.** It boots, shows the intro and menus, and plays fights against the computer.
+**Status: early development.** The intro, the menus, fights against the computer or a second
+player, tournaments, Build-up mode and memory-card saves work.
 See [ROADMAP.md](ROADMAP.md) for what was tested and [NOTES.md](NOTES.md) for how the game works.
 
 No game data is included. You need your own disc image, a one-track `.bin` (MD5 `89022642b1435d3e3193484449065a93`) with
