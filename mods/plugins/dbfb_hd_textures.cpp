@@ -72,7 +72,7 @@ Pack read_pack(const fs::path& dir) {
 fs::path pack_dir;
 
 const fs::path& pack_folder(const ModPrepareContext& context) {
-    return pack_dir = context.application_dir / "mods" / "texture-packs" / "SLES-03735-twinpass";
+    return pack_dir = context.application_dir / "mods" / "texture-packs" / "SLES-03735-dualpass";
 }
 
 bool up_to_date(const Pack& pack, bool want_ai) {

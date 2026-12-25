@@ -19,7 +19,7 @@ description = "Turn on: the pack is made once, with a progress bar. Then press P
 group = "Visual"
 default_enabled = false
 # Written by tools/assets/dbfb_hdpack.py when the pack is ready.
-status_file = "mods/texture-packs/SLES-03735-twinpass/status.txt"
+status_file = "mods/texture-packs/SLES-03735-dualpass/status.txt"
 
 [[option]]
 feature = "hd-textures"
