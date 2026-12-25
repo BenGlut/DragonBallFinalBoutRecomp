@@ -104,6 +104,11 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
   Background tiles are kept apart too, unless they touch in the picture and on the screen: neighbours in the picture are
   often far apart on the screen, and mixing them left specks and faint squares in the sky.
 - The AI model moves flat colours by 3 to 7 levels out of 255. Pass 2 gives every 16 x 16 texel square its average colour back.
+- A graphics card can return noise or stripes without an error, so each AI area is compared with the picture it was made from.
+  An area keeps pass 1 when a square of 8 x 8 texels is more than 55 levels away, or a square of 4 x 4 more than 70. The good
+  pictures reach 48.0 and 64.3 (05b09b41-3964a2fc.png: a small square full of sharp lines moves a lot), noise gives 64 or more.
+  The large squares alone hide a small damaged patch in their average; the small ones alone cannot tell it from sharp lines.
+  Micro Machines V3 uses the same rule.
 - A save state keeps the list of HD pictures of its pack. After a change of that list, the original textures show until the
   next screen loads.
 - Result in a fight: 94 to 97 % of the textured draws use the pack, 50 frames/s with it.

@@ -17,13 +17,15 @@ def colours():
     assert [set(p) for p in planes] == [{96}, {128}, {200}], 'keep_colour() left a colour shift'
 
 def damage():
-    """a graphics card that returns noise or stripes for a part of a picture: the area keeps pass 1, a good one gets pass 2"""
+    """a graphics card that returns noise or stripes for a part of a picture: the area keeps pass 1, a good one gets pass 2.
+    The last case is a patch of 8 x 8 texels across four large squares: only the small squares see it"""
     rnd = random.Random(1); w = h = 32                                                      # texels, in two areas with a palette each
     pals = [tuple(0x8000 | (k * 2 + 1) * (1 << 5 * i) | 0x0c63 for k in range(16)) for i in (0, 1)]
     img = bytes((x // 4 + y // 8) % 8 * 17 for y in range(h) for x in range(w // 2)); cells = ({(0, 0), (0, 1)}, {(1, 0), (1, 1)})
     job = dict(crc=1, mode=0, w=w // 4, h=h, img=img, pals=pals, cells=dict(zip(pals, cells)), part={}, effect=False)
     names = [hd.area_name(job, *a) for a in hd.areas(job)]
-    for spoil in (None, lambda v, y: rnd.randrange(256), lambda v, y: 255 - 85 * (y % 4)):
+    noise = lambda v, y: rnd.randrange(256)
+    for spoil, box in ((None, None), (noise, (-99, 0, 999, 40)), (lambda v, y: 255 - 85 * (y % 4), (-99, 0, 999, 40)), (noise, (16, 16, 48, 48))):   # box: pixels of the area
         with tempfile.TemporaryDirectory() as t:
             src, dst, out = (os.path.join(t, d) for d in ('src', 'dst', 'out'))
             for d in (src, src + '-colours', dst, out): os.makedirs(d)
@@ -32,15 +34,37 @@ def damage():
                 W, H, _, b = hd.read_png(os.path.join(src, name)); o = hd.PAD * 4; rows = []
                 for y in range(H * 2):
                     row = bytearray(b''.join(b[(y // 2 * W + x) * 4:(y // 2 * W + x) * 4 + 4] * 2 for x in range(W)))
-                    if spoil and not i and o <= y < o + 40:
+                    if spoil and not i and o + box[1] <= y < o + box[3]:
                         for x in range(len(row)):
-                            if x % 4 < 3: row[x] = spoil(row[x], y)
+                            if x % 4 < 3 and box[0] <= x // 4 - o < box[2]: row[x] = spoil(row[x], y)
                     rows.append(bytes(row))
                 hd.png(os.path.join(dst, name), W * 2, H * 2, b''.join(rows))
             bad = hd.ai_after((job, src, dst, out)); made = sorted(os.listdir(out)); good = sorted('%08x-%08x.png' % (1, hd.pal_crc(p)) for p, _, _ in hd.areas(job)[1 if spoil else 0:])
             assert (bad, made) == (1 if spoil else 0, good), 'damaged areas: %d, pictures: %s' % (bad, made)
             if not spoil:
-                names2, most = hd.check_old((job, out)); assert sorted(names2) == good and most < 20, 'a good pack is refused: %r' % most
+                names2, most = hd.check_old((job, out, src)); assert sorted(names2) == good and most < .4, 'a good pack is refused: %r' % most
+
+def outline():
+    """a round drawing: its outline grows over empty texels when the drawing is solid, never beside a see-through colour (bit 15), where
+    the game would draw solid dark dots. A pack made before version 3 is corrected to the very same file"""
+    w = h = 16; inside = [(x - 7.5) ** 2 + (y - 7.5) ** 2 < 30 for y in range(h) for x in range(w)]; v = [5 if d else 0 for d in inside]
+    img = bytes(v[i] | v[i + 1] << 4 for i in range(0, w * h, 2)); cells = {(0, 0)}
+    for bit in (0, 0x8000):
+        pal = (0,) + (0x2529 | bit,) * 15; job = dict(crc=2, mode=0, w=w // 4, h=h, img=img, pals=[pal], cells={pal: cells}, part={}, effect=False)
+        with tempfile.TemporaryDirectory() as t:
+            src, dst, old, new, fixed = (os.path.join(t, d) for d in ('src', 'dst', 'old', 'new', 'fixed'))
+            for d in (src, src + '-colours', dst, old, new, fixed): os.makedirs(d)
+            name, = [hd.area_name(job, *a) for a in hd.areas(job)]; out = '%08x-%08x.png' % (job['crc'], hd.pal_crc(pal)); beside = hd.kept_empty
+            for folder in (old, new):
+                hd.ai_before((job, src)); W, H, c, b = hd.read_png(os.path.join(src, name))    # the model: the same picture, twice as large
+                hd.png(os.path.join(dst, name), W * 2, H * 2, b''.join(b[(y // 2 * W + x // 2) * c:(y // 2 * W + x // 2) * c + 3] + b'\xff' for y in range(H * 2) for x in range(W * 2)))
+                hd.kept_empty = beside if folder == new else lambda *a: []
+                try: assert hd.ai_after((job, src, dst, folder)) == 0
+                finally: hd.kept_empty = beside
+            grown = [sum(1 for i, a in enumerate(hd.read_png(os.path.join(d, out))[3][3::4]) if a and not inside[i // (w * 4) // 4 * w + i % (w * 4) // 4]) for d in (old, new)]
+            assert grown[0] and grown[1] == (0 if bit else grown[0]), 'outline: %r pixels over empty texels, bit 15 %x' % (grown, bit)
+            names, most = hd.check_old((job, old, fixed)); assert names == [out] and most < .4 and os.listdir(fixed) == ([out] if bit else [])
+            if bit: assert open(os.path.join(fixed, out), 'rb').read() == open(os.path.join(new, out), 'rb').read(), 'the corrected picture is not the new one'
 
 def moves(t, source, out, name):
     """in 0.1.0 the pack was in the player's own folder. An unchanged one moves; one with an added or changed picture, or that this tool
@@ -102,7 +126,7 @@ def launcher(source, out, reference):
     assert 'cancelled' in say, 'closing stdin does not cancel'
 
 def main():
-    colours(); background(); damage()
+    colours(); background(); damage(); outline()
     with tempfile.TemporaryDirectory() as t:
         img = bytes((x * 7 + y * 3) & 255 for y in range(16) for x in range(8))                # 16 x 16, 4 bits per pixel
         pal = struct.pack('<16H', *[0] + [0x8000 | k * 2114 for k in range(1, 16)])

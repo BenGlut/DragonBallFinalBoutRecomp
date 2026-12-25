@@ -24,6 +24,11 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 - HD texture tool: its launcher mode no longer hangs on Windows. Found and fixed by Gregware-p in Micro Machines V3
   (BenGlut/MicroMachinesV3Recomp#3). The command of version 0.1.0 was not affected.
 
+### Known issues
+
+- A new kit keeps the memory cards in `saves`, or in `build-release/saves` when a setting was changed in the setup window.
+- Windows and Linux were built and checked automatically, not played.
+
 ## 0.1.0 - 2026-12-25
 
 ### Added

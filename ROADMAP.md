@@ -15,6 +15,9 @@
 - Release 0.1.0: setup kits for macOS, Windows and Linux without game data. The macOS kit was installed through its setup window
   (3 minutes), one full fight was played in it with HD textures at 49.7 frames/s; the Windows and Linux kits were built and checked
   by GitHub, the Windows one also starts there. Nobody has played on those two yet.
+- Release 0.2.0: the macOS kit installed as a new player (3 minutes 22 seconds). The HD switch, its Cancel button and the whole pack
+  (996 pictures in 6 minutes 51 seconds), one fight in HD to its end at 49.7 frames/s without a sound gap, a pack and a memory card
+  of 0.1.0 taken over. The Windows and Linux kits were built and checked by GitHub, not played.
 - Fresh recursive clone built with `--mode release`: starts and reaches the game (no fight played with it).
 
 ## Fails
@@ -26,14 +29,13 @@
 
 - A whole tournament, the other three Build-up icons, Build up the Tournament, most options, the hidden characters.
 - The end of the game and its credits, the second memory card, a real controller, long sessions.
-- Playing on Windows and Linux; saving and loading in a kit (checked with a source build).
+- Playing on Windows and Linux; saving in a kit (loading was checked with 0.2.0, both with a source build).
 
 ## Next steps
 
 1. List the project in the psxrecomp README (needs the owner's go-ahead).
 2. Return to psxrecomp master when it takes the recomp-image-core fix.
-3. Widescreen: find the fight camera and check whether it uses the GTE; keep the health bars at the edges.
-4. HD textures: measure psxrecomp #1180 (smaller pictures in memory, all ready before the fight). The one-click
-   switch comes with 0.2.0.
+3. 50 new pictures a second and 16:9, each in its own version, off by default until played.
+4. HD textures: measure psxrecomp #1180 (smaller pictures in memory, all ready before the fight).
 5. Mods: a "watch" mode (computer against computer), faster loading.
 6. A whole tournament and the ending, then a session of an hour.
