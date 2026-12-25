@@ -10,6 +10,10 @@ project(Dragon_Ball_Final_Bout LANGUAGES C CXX)
 
 set(PSX_SETUP_WIZARD ON CACHE BOOL
     "First-run setup wizard + Generate & rebuild in the launcher" FORCE)
+# The launcher shows a progress view while mods prepare their content. Our only
+# preparer, dbfb_hd_textures.cpp, uses no UI, GL or main-thread service.
+set(PSX_LAUNCHER_MOD_COMMIT_WORKER_SAFE ON CACHE BOOL
+    "Run mod preparation on the launcher's worker, with progress" FORCE)
 include("${PSXRECOMP_ROOT}/runtime/runtime.cmake")
 
 psxrecomp_add_game_runtime(psx-runtime
@@ -28,6 +32,13 @@ psxrecomp_add_game_runtime(psx-runtime
     GEN_FULL_GLOB "generated/SLES_037.35_full_*.c"
     CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup.c"
 )
+
+# dbfb.hd-textures: the HD texture pack made from the player's disc by
+# tools/assets/dbfb_hdpack.py, run with the Python that builds the game.
+find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
+target_sources(psx-runtime PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/dbfb_hd_textures.cpp")
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/dbfb_hd_textures.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "DBFB_PYTHON=\"${Python3_EXECUTABLE}\";DBFB_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
 
 foreach(_cfg game.toml game_options.toml)
     add_custom_command(TARGET psx-runtime POST_BUILD
