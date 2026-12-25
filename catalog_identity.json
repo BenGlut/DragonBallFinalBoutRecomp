@@ -1,0 +1,45 @@
+{
+  "format_version": 1,
+  "game": {
+    "name": "Dragon Ball - Final Bout",
+    "id": "SLES-03735",
+    "boot_exe": "SLES_037.35"
+  },
+  "marketing": {
+    "description": "The 1997 PlayStation 3D fighter, recompiled natively.",
+    "publisher": "Bandai",
+    "year": "1997",
+    "region": "Europe",
+    "players": 2
+  },
+  "rom_identity": {
+    "cue_name": "Dragon Ball - Final Bout (Europe).cue",
+    "bin_name": "Dragon Ball - Final Bout (Europe).bin",
+    "track_counts": [
+      1
+    ],
+    "require_cue": true,
+    "data_track": {
+      "size": 162137472,
+      "md5": "89022642b1435d3e3193484449065a93",
+      "sha1": "0f8f7c8ce61f2b92a278fd00ccdc2899df5014bf",
+      "crc32": "bd23df84"
+    },
+    "disc_fp": "a6e0b0b032bcba61eeca7dee79325347d23a1d8996428817239fcd3390f3f7fd"
+  },
+  "exe": {
+    "load_address": "0x80010000",
+    "entry_pc": "0x80010B98",
+    "text_size": "0x0002E000",
+    "stack_base": "0x801FFFF0"
+  },
+  "seeds": {
+    "count": 298,
+    "source": "boot_exe_jal"
+  },
+  "warnings": [],
+  "notes": [
+    "entry_pc/load_address/text_size/stack_base taken from PS-X EXE header.",
+    "required_disc_fp is psxrecomp-toc-v1 (matches runtime DiscIdentity)."
+  ]
+}

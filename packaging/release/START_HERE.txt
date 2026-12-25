@@ -1,11 +1,10 @@
-Dragon Ball - Final Bout @VERSION@
+Dragon Ball - Final Bout Recompiled @VERSION@
 
-Launch Dragon_Ball_-_Final_Bout on Windows, or the AppImage on Linux, and choose your
-legally owned Dragon Ball - Final Bout disc when prompted. No game disc or retail BIOS
-image is included. OpenBIOS is bundled.
+1. Open Dragon_Ball_Final_Bout (Dragon_Ball_Final_Bout.exe on Windows).
+2. In the setup window, click "Browse Disc" and choose the .cue file of your own
+   Dragon Ball - Final Bout (Europe) disc, SLES-03735.
+3. Click "Generate & rebuild" and wait. The game is built on your computer.
 
-Use the launcher to configure controls and mods. Internal Resolution starts
-at 4x on a fresh profile; its 1x through 32x choices remain subject to your
-GPU's texture and memory limits. Existing saved choices remain yours.
-
-Keep your native memory cards and settings when updating the application.
+No game disc, game code or retail BIOS is included. OpenBIOS is bundled.
+Your memory cards are in build-release/saves, inside this folder.
+What you need and how to install the build tools: README.md.

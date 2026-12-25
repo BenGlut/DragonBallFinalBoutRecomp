@@ -1,0 +1,8 @@
+# Dragon Ball - Final Bout: symbol map (psxrecomp/docs/SYMBOLS.md).
+
+[[func]]
+pc = 0x80010B98
+name = "BootEntry"
+emit = false
+status = "guessed"
+note = "SYSTEM.CNF / EXE entry PC (probe seed)"

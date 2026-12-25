@@ -43,6 +43,6 @@
    "allow_missing": true
   }
  ],
- "static_output": "build/generated/game/overlays_static.c",
+ "static_output": "generated/overlays_static.c",
  "expected_records": 6
 }

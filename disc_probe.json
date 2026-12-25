@@ -1,0 +1,27 @@
+{
+  "cue_path": "Dragon Ball - Final Bout (Europe).cue",
+  "cue_name": "Dragon Ball - Final Bout (Europe).cue",
+  "bin_name": "Dragon Ball - Final Bout (Europe).bin",
+  "track_count": 1,
+  "data_track_size": 162137472,
+  "data_track_md5": "89022642b1435d3e3193484449065a93",
+  "data_track_sha1": "0f8f7c8ce61f2b92a278fd00ccdc2899df5014bf",
+  "data_track_crc32": "bd23df84",
+  "boot_exe": "SLES_037.35",
+  "serial": "SLES-03735",
+  "serial_exe": "SLES_037.35",
+  "display_name": "Dragon Ball - Final Bout",
+  "load_address": "0x80010000",
+  "entry_pc": "0x80010B98",
+  "text_size": "0x0002E000",
+  "stack_base": "0x801FFFF0",
+  "require_cue": true,
+  "required_disc_fp": "a6e0b0b032bcba61eeca7dee79325347d23a1d8996428817239fcd3390f3f7fd",
+  "boot_exe_sha256": "9ed186dd13132eb76ae87cbc70de37ee2ef99642b41a36440277385ea8f9b5da",
+  "seed_count": 298,
+  "warnings": [],
+  "notes": [
+    "entry_pc/load_address/text_size/stack_base taken from PS-X EXE header.",
+    "required_disc_fp is psxrecomp-toc-v1 (matches runtime DiscIdentity)."
+  ]
+}
