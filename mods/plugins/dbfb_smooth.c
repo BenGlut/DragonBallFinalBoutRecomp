@@ -531,6 +531,7 @@ static int stats(const char* args, char* reply, int cap)
 static void smooth_activate(void)
 {
     memset(s_count, 0, sizeof s_count);
+    s_sixty = getenv("DBFB_SIXTY") != 0;    /* DEVELOPMENT: recordings have no debug server */
     forget();
     psx_mod_set_function_replacement(FN_HITS, hits);
     psx_mod_set_function_replacement(FN_PAUSE, pause_button);
