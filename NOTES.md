@@ -62,3 +62,19 @@ File table: 0x8002BD28, 4 bytes per file, BCD minute / second / frame, no names 
 For psxrecomp: `aot/overlays.json` (`fixed_address_files`, 6 images, `static_output`) compiles the overlays ahead of time and
 checks the pointer and the six table entries; `overlay_region_floor = "0x3DEF0"`, since the overlays start 0x110 bytes before
 the end of the boot EXE's last page (zero padding).
+
+## Build and test (2026-12-25, macOS arm64)
+
+- Framework pinned at `24fcb8f5`, one merge before master `fa5e969a`: that merge brings recomp-image-core `54feb99`, whose
+  `nintendo_disc.cpp:1267` does not compile with Apple's libc++ (file clock count is `__int128`). Fixed in recomp-image-core
+  `2839aad`; move back to master once psxrecomp takes it.
+- Overlays: 15,141 audited static variants from the 6 files. Peak memory of the build about 0.65 GB.
+- Debug server on port **4372** (Micro Machines V3 uses 4370, Grand Theft Auto 4371).
+- Pad words (active low): Cross 0xBFFF, Square 0x7FFF, Triangle 0xEFFF, Circle 0xDFFF, Start 0xFFF7, Up 0xFFEF, Right 0xFFDF,
+  Down 0xFFBF, Left 0xFF7F.
+
+Boot path: OpenBIOS, EXE entry at frame 141, legal warning, movie, intro (Start skips it), title, menu (step 1). Battle, VS COM,
+character select, VS screen, then step 4 for the fight and step 2 for the next opponent.
+
+- Speed in a fight: 49.7 frames/s (PAL). Audio: 0 underruns; the drive is idle during the fight, so its sound comes from the SPU.
+- Interpreter: 553,122 instructions in about 9,100 frames (some 60 per frame), so nearly all code runs native.
