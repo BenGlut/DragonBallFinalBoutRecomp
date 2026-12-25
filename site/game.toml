@@ -7,7 +7,7 @@ serial = "SLES-03735"
 region = "Europe (PAL)"
 languages = ["en"]
 summary = "The 3D fighting game, in high resolution, with HD textures made from your own disc."
-saves = "saves"
+saves = "saves` / `build-release/saves"
 after_build = ["Confirm BIOS and Disc", "PLAY"]
 
 [image]
