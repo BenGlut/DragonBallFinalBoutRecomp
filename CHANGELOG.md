@@ -2,6 +2,13 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## Unreleased
+
+### Fixed
+
+- HD texture tool: its launcher mode, which nothing uses yet, no longer hangs on Windows. Found and fixed by Gregware-p in
+  Micro Machines V3 (BenGlut/MicroMachinesV3Recomp#3). The command that players run was not affected.
+
 ## 0.1.0 - 2026-12-25
 
 ### Added
