@@ -16,6 +16,7 @@ psxrecomp_add_game_runtime(psx-runtime
     PRELOADED_MODS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mods/preloaded"
     ENABLE_SETUP_WIZARD
     WINDOW_TITLE "Dragon Ball - Final Bout"
+    EXE_NAME "Dragon_Ball_Final_Bout"
     DEFAULT_GAME_CONFIG_PATH "game.toml"
     MAX_PLAYERS 2
     APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico"
