@@ -1,8 +1,13 @@
-# The HD texture tool on the three systems, without game data: from the command line, and the way a launcher calls it (stdin held open).
+# The HD texture tool on Windows and Linux (macOS when started by hand with the box ticked), without game data: from the command line, and the way a launcher calls it (stdin held open).
 name: HD texture tool
 
 on:
   workflow_dispatch:
+    inputs:
+      macos:
+        description: "Also on macOS (GitHub has few of these machines)"
+        type: boolean
+        default: false
   push:
     paths: ["tools/assets/**", ".github/workflows/hd-tool.yml"]
   pull_request:
@@ -16,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022, ubuntu-24.04, macos-15]
+        os: ${{ fromJSON(inputs.macos && '["windows-2022", "ubuntu-24.04", "macos-15"]' || '["windows-2022", "ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:

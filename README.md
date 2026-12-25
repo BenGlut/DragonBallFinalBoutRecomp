@@ -12,11 +12,11 @@
 
 <p align="center">
   <b>First time?</b> The step-by-step guide:
-  <a href="https://benglut.github.io/rebuilt-from-your-disc/games/final-bout/">English</a> ·
-  <a href="https://benglut.github.io/rebuilt-from-your-disc/fr/games/final-bout/">Français</a> ·
-  <a href="https://benglut.github.io/rebuilt-from-your-disc/de/games/final-bout/">Deutsch</a> ·
-  <a href="https://benglut.github.io/rebuilt-from-your-disc/es/games/final-bout/">Español</a> ·
-  <a href="https://benglut.github.io/rebuilt-from-your-disc/it/games/final-bout/">Italiano</a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/final-bout/">English</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/fr/games/final-bout/">Français</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/de/games/final-bout/">Deutsch</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/es/games/final-bout/">Español</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/it/games/final-bout/">Italiano</a>
 </p>
 
 <p align="center">

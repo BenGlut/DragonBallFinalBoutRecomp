@@ -14,7 +14,7 @@ Dragon Ball - Final Bout (Europe, SLES-03735) translated to native code with psx
 
 ## The public site
 
-Players read https://benglut.github.io/rebuilt-from-your-disc/ , not this repository. The site takes this game's facts from `site/game.toml` here, and the latest
+Players read https://benglut.github.io/Recomp-Playstation-Games-PSX/ , not this repository. The site takes this game's facts from `site/game.toml` here, and the latest
 version, file names, sizes and dates from this repository's releases by itself.
 
 When your change alters anything a player sees or does, update `site/game.toml` in the same commit: the disc and its tracks, the program's
@@ -22,10 +22,10 @@ name, the build tools, the build time, where the saves are, a mod (new, changed,
 the status table, known issues, which systems were played. Write what was measured and on which system. "played" means the game was played
 there; a kit that was only built and checked is "built".
 
-New or changed sentences need a translation: add them to `text/<lang>.toml` in `BenGlut/rebuilt-from-your-disc`, for every language there. If the
+New or changed sentences need a translation: add them to `text/<lang>.toml` in `BenGlut/Recomp-Playstation-Games-PSX`, for every language there. If the
 steps a player follows change, or a new kind of thing appears that `site/game.toml` cannot say, change the pages there too, by its `AGENTS.md`.
 
-After a release is published, run `gh workflow run deploy.yml -R BenGlut/rebuilt-from-your-disc`, open the game's page and check the version, the
+After a release is published, run `gh workflow run deploy.yml -R BenGlut/Recomp-Playstation-Games-PSX`, open the game's page and check the version, the
 download buttons and the status.
 
 Never put game data, a place to download games, a private address, or the name of a tool used to write this project in the site or in
