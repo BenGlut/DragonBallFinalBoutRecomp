@@ -36,7 +36,9 @@ psxrecomp_add_game_runtime(psx-runtime
 # dbfb.hd-textures: the HD texture pack made from the player's disc by
 # tools/assets/dbfb_hdpack.py, run with the Python that builds the game.
 find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
-target_sources(psx-runtime PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/dbfb_hd_textures.cpp")
+target_sources(psx-runtime PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/dbfb_hd_textures.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/dbfb_smooth.c")
 set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/dbfb_hd_textures.cpp" PROPERTIES
     COMPILE_DEFINITIONS "DBFB_PYTHON=\"${Python3_EXECUTABLE}\";DBFB_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
 

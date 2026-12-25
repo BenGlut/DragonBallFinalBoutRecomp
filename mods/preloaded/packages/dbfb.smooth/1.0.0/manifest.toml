@@ -1,0 +1,23 @@
+format_version = 11
+id = "dbfb.smooth"
+version = "1.0.0"
+name = "50 Pictures a Second"
+author = "DragonBallFinalBoutRecomp"
+description = "Fights draw 50 pictures a second instead of 25. The fight itself keeps its speed."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+
+[[target]]
+game_id = "SLES-03735"
+
+[[feature]]
+id = "smooth"
+name = "50 pictures a second"
+description = "Smoother movement in fights, for a faster computer. Experimental."
+group = "Visual"
+channel = "experimental"
+default_enabled = false
+
+[[plugin]]
+feature = "smooth"
+id = "dbfb.smooth"

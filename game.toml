@@ -33,6 +33,14 @@ known_crc32 = [
 seeds = "seeds/ghidra_funcs.txt"
 out_dir = "generated"
 strict = true
+# mods/plugins/dbfb_smooth.c (50 pictures a second, off by default). All but 0x8001BBD4 are in MENU/STEP40.BIN.
+mod_function_entry_funcs = ["0x8003FC40", "0x80069F10", "0x8006E508"]
+mod_instruction_sites = ["0x8001BBD4", "0x80054690", "0x800548EC", "0x80055138", "0x80055660"]
+
+# Used only while that mod draws a fight: it opens the gate, and shuts it before the game waits.
+[timing]
+guest_cycle_scale = 4
+guest_cycle_scale_gated = true
 
 [runtime]
 window_title = "Dragon Ball - Final Bout Recompiled"
