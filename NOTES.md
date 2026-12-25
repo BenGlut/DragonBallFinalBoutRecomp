@@ -88,3 +88,32 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
 - Two test sessions, the longer one 21,027 frames: 0 audio underruns, 0 dispatch misses, about 44 interpreted instructions per frame.
 - Framework save states (debug command `savestate`, op save / load) work, also across a restart.
 - A fresh recursive clone builds with `--mode release` in under 3 minutes, and its executable reaches the game's entry point.
+
+## Pictures and HD textures (2026-12-25)
+
+- `Psdp` is an LZSS: magic, u32 unpacked size, then flag bytes read from bit 0; 1 = one literal byte, 0 = a u16 with
+  distance = value >> 5 and length = (value & 31) + 3. Bytes before the start are 0.
+- Every picture is a TIM: 190 different ones, 1,336 picture and palette pairs. The game uploads them unchanged, so CRC-32
+  names of the disc data match the uploads.
+- VRAM: fighter skin at (640,256), copied to (704,256) for the second player; stage at (640,0); effects at (512,0); fight
+  display at (896,256). Palettes at (768,448), (832,448), (896,448) and (992,448).
+- Models: textured polygons hold `uv0 clut uv1 page uv2 uv3 r g b code` (16 bytes). A model comes before its TIM in the
+  file. Backgrounds are Sony BGD + CEL blocks (32 x 32 tiles), after their TIM.
+- `tools/assets/dbfb_hdpack.py` reads which part of a picture is used with which palette from those records: pass 2 (AI) works
+  only there. Parts with different palettes are kept apart in both passes, or the neighbour's colours show at tile corners.
+  Background tiles are kept apart too, unless they touch in the picture and on the screen: neighbours in the picture are
+  often far apart on the screen, and mixing them left specks and faint squares in the sky.
+- The AI model moves flat colours by 3 to 7 levels out of 255. Pass 2 gives every 16 x 16 texel square its average colour back.
+- A save state keeps the list of HD pictures of its pack. After a change of that list, the original textures show until the
+  next screen loads.
+- Result in a fight: 94 to 97 % of the textured draws use the pack, 50 frames/s with it.
+- The engine needs six fixes to show the pack fully; the pinned revision has none of them. Without them, a fight whose HD
+  pictures are larger than the 64 MiB decode budget keeps most original textures. Five are proposed upstream:
+  psxrecomp #1183, #1184, #1186, #1187, #1188. The sixth (draw an uploaded picture without its decoded pixels) is local.
+
+## Fights played by the computer (2026-12-25)
+
+- With no input after the opening movie and the title, the game runs a demonstration fight: step 0x47, Goku against Pan,
+  from about picture 7,640 after power-on (two and a half minutes).
+- In a VS MAN fight, bit 0 of the bytes at 0x80072638 (player 1) and 0x800726B4 (player 2) hands that fighter to the computer.
+  With both set, any two fighters fight each other. The README pictures were made this way.
