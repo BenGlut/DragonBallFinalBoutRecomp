@@ -22,8 +22,12 @@
  * guest_cycle_scale gate during a call and shuts it before the game waits: the PsyQ wait gives up after a
  * number of loops, and must loop at the original speed.
  *
- * NOT DONE YET: the added picture shows the same positions as the stock one. This build proves the timing. */
+ * The added picture is drawn half-way between step k-1 and step k: camera, sky and the parts of both
+ * fighters are placed there before the drawing and put back after it, so the game never sees them. Not when
+ * the camera cuts or a fighter jumps to another place. Left at 25 a second for now: effect models, moving
+ * parts of the stages. "still" shows step k in both pictures, to test the timing alone. */
 
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -98,6 +102,180 @@ static uint16_t s_changed[RAM_WORDS];
 static int s_off, s_driving, s_watch;
 
 static uint32_t rd(uint32_t a) { return psx_mod_read_word(a); }
+
+/* ---- Half-way positions. The game uses Sony's GS library: a MATRIX is 9 half words (4096 = 1), then the
+ * place in 3 words; a GsCOORDINATE2 is a mark (0: compute again), its MATRIX relative to its parent, the
+ * computed one, and the parent at +72. */
+enum {
+    VIEW = 0x8003BDC8u, VIEW_COPY = 0x8003B870u,    /* camera matrix */
+    PARTS_1 = 0x80079174u, PARTS_2 = 0x80079DF4u, PARTS = 30u, PART_WORDS = 20u,
+    PARENT = 18u,                                   /* word of the record */
+    EFFECTS = 0x8007C6E4u, EFFECT_WORDS = 60u * 20u,        /* effect models, same records */
+    SKY_X = 0x800A9A20u, SKY_MAP = 0x801B0004u,     /* scroll; columns of 32 pixels in the low byte */
+    SKY_FIRST = 0x800A870Cu, SKY_WORDS = 25u,       /* gradients: X, Y, colour of each corner */
+    SKY_Y = 0x800A9A18u                             /* X, Y of the panorama */
+};
+static const uint8_t SKY_CORNERS[] = { 0, 2, 4, 6, 9, 11, 13, 15, 18, 20, 22, 24 };
+typedef struct Places {
+    uint32_t view[8], copy[8], parts[2][PARTS * PART_WORDS], sky[SKY_WORDS], sky_y, sky_x;
+    uint32_t effects[EFFECT_WORDS];
+} Places;
+static Places s_was, s_is;
+static int s_was_good, s_half, s_still;
+static uint32_t s_half_count[3];    /* half-way, camera cuts, fighters left at step k */
+static double s_most[2];            /* DEVELOPMENT: the largest turn (cosine) and move of the camera so far */
+
+static void words_in(uint32_t a, uint32_t* to, uint32_t n) { for (uint32_t i = 0; i < n; ++i) to[i] = rd(a + 4u * i); }
+static void words_out(uint32_t a, const uint32_t* from, uint32_t n)
+{
+    for (uint32_t i = 0; i < n; ++i) if (rd(a + 4u * i) != from[i]) psx_mod_write_word(a + 4u * i, from[i]);
+}
+
+static void places_in(Places* p)
+{
+    words_in(VIEW, p->view, 8); words_in(VIEW_COPY, p->copy, 8);
+    words_in(PARTS_1, p->parts[0], PARTS * PART_WORDS); words_in(PARTS_2, p->parts[1], PARTS * PART_WORDS);
+    words_in(SKY_FIRST, p->sky, SKY_WORDS);
+    p->sky_y = rd(SKY_Y); p->sky_x = rd(SKY_X);
+    words_in(EFFECTS, p->effects, EFFECT_WORDS);
+}
+
+static void places_out(const Places* p)
+{
+    words_out(VIEW, p->view, 8); words_out(VIEW_COPY, p->copy, 8);
+    words_out(PARTS_1, p->parts[0], PARTS * PART_WORDS); words_out(PARTS_2, p->parts[1], PARTS * PART_WORDS);
+    words_out(SKY_FIRST, p->sky, SKY_WORDS);
+    words_out(SKY_Y, &p->sky_y, 1); words_out(SKY_X, &p->sky_x, 1);
+    words_out(EFFECTS, p->effects, EFFECT_WORDS);
+}
+
+/* Three directions and their lengths: the lines of a MATRIX, or its columns. */
+static int directions(const uint32_t* w, int columns, double d[3][3], double length[3])
+{
+    for (int i = 0; i < 9; ++i) {
+        const double v = (int16_t)(w[i / 2] >> (i & 1 ? 16 : 0)) / 4096.0;
+        if (columns) d[i % 3][i / 3] = v; else d[i / 3][i % 3] = v;
+    }
+    for (int i = 0; i < 3; ++i) {
+        length[i] = sqrt(d[i][0] * d[i][0] + d[i][1] * d[i][1] + d[i][2] * d[i][2]);
+        if (length[i] < 1.0 / 64.0) return 0;
+        for (int k = 0; k < 3; ++k) d[i][k] /= length[i];
+    }
+    return 1;
+}
+
+/* The rotation half-way between two: their mean, made square again (Newton). 0: more than a quarter turn. */
+static int half_turn(double a[3][3], double b[3][3], double m[3][3])
+{
+    double same = 0;
+    for (int i = 0; i < 3; ++i) for (int k = 0; k < 3; ++k) { same += a[i][k] * b[i][k]; m[i][k] = (a[i][k] + b[i][k]) / 2; }
+    if (same < 1.0) return 0;               /* 1 + 2 cos(angle) */
+    for (int turn = 0; turn < 8; ++turn) {
+        double s[3][3], n[3][3];
+        for (int i = 0; i < 3; ++i) for (int k = 0; k < 3; ++k)
+            s[i][k] = m[i][0] * m[k][0] + m[i][1] * m[k][1] + m[i][2] * m[k][2];
+        for (int i = 0; i < 3; ++i) for (int k = 0; k < 3; ++k)
+            n[i][k] = 1.5 * m[i][k] - 0.5 * (s[i][0] * m[0][k] + s[i][1] * m[1][k] + s[i][2] * m[2][k]);
+        memcpy(m, n, sizeof n);
+    }
+    return 1;
+}
+
+static void matrix_words(double d[3][3], const double length[3], int columns, uint32_t* w)
+{
+    for (int i = 0; i < 9; ++i) {
+        const int line = columns ? i % 3 : i / 3, place = columns ? i / 3 : i % 3;
+        double v = floor(d[line][place] * length[line] * 4096.0 + 0.5);
+        v = v > 32767.0 ? 32767.0 : v < -32768.0 ? -32768.0 : v;
+        const uint32_t h = (uint16_t)(int16_t)v, up = i & 1 ? 16u : 0u;
+        w[i / 2] = (w[i / 2] & ~(0xFFFFu << up)) | h << up;
+    }
+}
+
+/* The camera turns about its own place. 0: a cut. */
+static int half_view(const uint32_t* was, const uint32_t* is, uint32_t* to)
+{
+    double a[3][3], b[3][3], m[3][3], la[3], lb[3], l[3], ea[3] = { 0 }, eb[3] = { 0 }, move = 0, far = 0, same = 0;
+    if (!directions(was, 0, a, la) || !directions(is, 0, b, lb)) return 0;
+    for (int i = 0; i < 3; ++i) for (int k = 0; k < 3; ++k) {
+        ea[k] -= a[i][k] * (int32_t)was[5 + i] / la[i];
+        eb[k] -= b[i][k] * (int32_t)is[5 + i] / lb[i];
+        same += a[i][k] * b[i][k];
+    }
+    const uint32_t c = rd(CAMERA);
+    for (int k = 0; k < 3; ++k) {
+        const double d = (double)(int32_t)rd(c + 80u + 4u * (uint32_t)k) - (int32_t)rd(c + 92u + 4u * (uint32_t)k);
+        move += (eb[k] - ea[k]) * (eb[k] - ea[k]); far += d * d;
+    }
+    same = (same - 1.0) / 2.0; move = far > 0 ? sqrt(move / far) : 1.0;
+    /* A cut: more than 25 degrees, or a move of half the distance to what it looks at. TO MEASURE. */
+    if (same < 0.906 || move > 0.5 || !half_turn(a, b, m)) return 0;
+    if (same < s_most[0]) s_most[0] = same;
+    if (move > s_most[1]) s_most[1] = move;
+    memcpy(to, is, 8 * sizeof *to);
+    for (int i = 0; i < 3; ++i) {
+        l[i] = (la[i] + lb[i]) / 2;
+        to[5 + i] = (uint32_t)(int32_t)floor(0.5 - l[i] * (m[i][0] * (ea[0] + eb[0]) + m[i][1] * (ea[1] + eb[1])
+                                                           + m[i][2] * (ea[2] + eb[2])) / 2);
+    }
+    matrix_words(m, l, 0, to);
+    return 1;
+}
+
+static uint32_t half_y(uint32_t was, uint32_t is)
+{
+    const int a = (int16_t)(was >> 16), b = (int16_t)(is >> 16);
+    return (is & 0xFFFFu) | (uint32_t)(uint16_t)(int16_t)((a + b) >> 1) << 16;
+}
+
+/* Parts are placed relative to their parent, so limbs stay whole. 0: this fighter went to another place. */
+static int half_parts(const uint32_t* was, const uint32_t* is, uint32_t* to)
+{
+    memcpy(to, is, PARTS * PART_WORDS * sizeof *to);
+    for (uint32_t p = 0; p < PARTS; ++p, was += PART_WORDS, is += PART_WORDS, to += PART_WORDS) {
+        double a[3][3], b[3][3], m[3][3], la[3], lb[3], move = 0;
+        to[0] = 0;
+        if (was[PARENT] != is[PARENT] || !memcmp(was + 1, is + 1, 8 * sizeof *is)) continue;
+        for (int k = 6; k < 9; ++k) { const double d = (double)(int32_t)is[k] - (int32_t)was[k]; move += d * d; }
+        if (move > 1500.0 * 1500.0) return 0;       /* TO MEASURE */
+        for (int k = 6; k < 9; ++k) to[k] = (uint32_t)(int32_t)(((int64_t)(int32_t)was[k] + (int32_t)is[k]) >> 1);
+        if (!directions(was + 1, 1, a, la) || !directions(is + 1, 1, b, lb) || !half_turn(a, b, m)) continue;
+        for (int i = 0; i < 3; ++i) la[i] = (la[i] + lb[i]) / 2;
+        matrix_words(m, la, 1, to + 1);
+    }
+    return 1;
+}
+
+/* Before the added drawing. What it changes is put back by places_out(&s_is). */
+static void half_way(void)
+{
+    static Places h;
+    places_in(&s_is);
+    s_half = 0;
+    if (s_still || !s_was_good) return;
+    h = s_is;
+    if (!half_view(s_was.view, s_is.view, h.view)) { ++s_half_count[1]; return; }
+    memcpy(h.copy, h.view, sizeof h.copy);
+    for (int f = 0; f < 2; ++f)
+        if (!half_parts(s_was.parts[f], s_is.parts[f], h.parts[f])) {
+            memcpy(h.parts[f], s_is.parts[f], sizeof h.parts[f]);
+            ++s_half_count[2];
+        }
+    for (unsigned i = 0; i < sizeof SKY_CORNERS; ++i)
+        h.sky[SKY_CORNERS[i]] = half_y(s_was.sky[SKY_CORNERS[i]], s_is.sky[SKY_CORNERS[i]]);
+    h.sky_y = half_y(s_was.sky_y, s_is.sky_y);
+    const int width = (int)(rd(SKY_MAP) & 255u) * 32, x = (int16_t)s_is.sky_x;
+    int turn = x - (int16_t)s_was.sky_x;
+    if (width) {
+        if (turn > width / 2) turn -= width; else if (turn < -width / 2) turn += width;
+        h.sky_x = (s_is.sky_x & 0xFFFF0000u) | (uint16_t)(((x - turn / 2) % width + width) % width);
+    }
+    /* An effect held by a fighter follows: computed again now, and once more for the stock picture. */
+    for (uint32_t i = 0; i < EFFECT_WORDS; i += PART_WORDS) h.effects[i] = 0;
+    places_out(&h);
+    s_half = 1;
+    ++s_half_count[0];
+}
 static int in_fight(void) { return rd(OVERLAY) == FIGHT; }
 
 static void keep(const Range* r, uint32_t n, uint32_t* to)
@@ -169,6 +347,7 @@ static void begin(struct CPUState* cpu, uint32_t address)
         return;
     }
     s_pair = 0;
+    if (s_was_good) places_in(&s_was);      /* step k-1, exactly */
     s_begun = rd(VBLANKS);
     ++s_count[0];
     log_step();
@@ -195,6 +374,7 @@ static void draw(struct CPUState* cpu, uint32_t address)
     s_pair = 1;
     keep(DRAWING, COUNT(DRAWING), s_drawing);
     if (s_watch) for (uint32_t i = 0; i < RAM_WORDS; ++i) s_before[i] = rd(0x80000000u + 4u * i);
+    half_way();
 }
 
 static void drawn(struct CPUState* cpu, uint32_t address)
@@ -202,9 +382,12 @@ static void drawn(struct CPUState* cpu, uint32_t address)
     (void)cpu; (void)address;
     if (!in_fight()) return;
     ++s_count[1];
+    s_was_good = 1;
     if (!s_off) psx_mod_set_guest_cycle_scale_gate(0);
     if (s_pair != 1) return;
     put_back(DRAWING, COUNT(DRAWING), s_drawing);
+    if (s_half) places_out(&s_is);
+    s_half = 0;
     if (s_watch) for (uint32_t i = 0; i < RAM_WORDS; ++i) if (s_before[i] != rd(0x80000000u + 4u * i)) ++s_changed[i];
     s_b_next = 1;
     ++s_count[2];
@@ -213,6 +396,7 @@ static void drawn(struct CPUState* cpu, uint32_t address)
 static void vsync(struct CPUState* cpu, uint32_t address)
 {
     (void)address;
+    if (!in_fight()) s_was_good = 0;
     if (cpu->gpr[31] != RA_VSYNC || !in_fight()) return;
     if (s_logged) s_log[s_logged - 1][8] = s_log[s_logged - 1][8] << 8 | ((rd(VBLANKS) - s_log[s_logged - 1][0]) & 255u);
     if (s_off || s_pair == 0) return;
@@ -243,7 +427,7 @@ static int pads(struct CPUState* cpu, uint32_t address)
 
 static void forget(void)
 {
-    s_pair = s_b_next = 0;
+    s_pair = s_b_next = s_was_good = s_half = 0;
     psx_mod_set_guest_cycle_scale_gate(0);
 }
 
@@ -253,7 +437,11 @@ static int stats(const char* args, char* reply, int cap)
     if (!args) args = "";
     if (!strcmp(args, "watch")) { memset(s_changed, 0, sizeof s_changed); s_watch = 1; }
     if (!strcmp(args, "off") || !strcmp(args, "on")) { s_off = args[1] == 'f'; forget(); }
-    if (!strcmp(args, "clear")) { s_logged = 0; memset(s_count, 0, sizeof s_count); }
+    if (!strcmp(args, "still") || !strcmp(args, "half")) { s_still = args[0] == 's'; forget(); }
+    if (!strcmp(args, "clear")) {
+        s_logged = 0; memset(s_count, 0, sizeof s_count);
+        memset(s_half_count, 0, sizeof s_half_count); s_most[0] = 1; s_most[1] = 0;
+    }
     if (!strncmp(args, "drive", 5)) {       /* "drive": forget; "drive <pad 2 << 16 | pad 1> <steps> ...": add */
         const char* q = args + 5;
         if (!*q) {
@@ -298,8 +486,10 @@ static int stats(const char* args, char* reply, int cap)
         snprintf(reply + k, (size_t)(cap - k), "]}");
         return 0;
     }
-    snprintf(reply, (size_t)cap, "{\"off\":%d,\"steps\":%u,\"pictures\":%u,\"pairs\":%u,\"left\":%u,\"late\":%u,\"scale\":%u}",
-             s_off, s_count[0], s_count[1], s_count[2], s_count[3], s_count[4], psx_mod_guest_cycle_scale());
+    snprintf(reply, (size_t)cap, "{\"off\":%d,\"steps\":%u,\"pictures\":%u,\"pairs\":%u,\"left\":%u,\"late\":%u,\"scale\":%u,"
+             "\"half\":%u,\"cuts\":%u,\"jumps\":%u,\"turn_cos\":%.4f,\"move\":%.3f}",
+             s_off, s_count[0], s_count[1], s_count[2], s_count[3], s_count[4], psx_mod_guest_cycle_scale(),
+             s_half_count[0], s_half_count[1], s_half_count[2], s_most[0], s_most[1]);
     return 0;
 }
 
