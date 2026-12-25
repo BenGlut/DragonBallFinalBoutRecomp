@@ -96,7 +96,7 @@ static int s_pair;          /* 0: call as in the stock game; 1: call A; 2: call 
 static int s_b_next;        /* A was drawn: the next call is B */
 static uint32_t s_begun;    /* VBlank at which this step began */
 enum { SIXTHS = 6, REFRESH = 5, STEP = 12, BEHIND = 9 };  /* in 1/6 VBlank; BEHIND: how late every picture is shown */
-static int s_sixty, s_at = REFRESH, s_moment_set[2];
+static int s_sixty, s_now, s_rest, s_at = REFRESH, s_moment_set[2];
 static uint32_t s_moment[2], s_sixty_count[2];  /* of the picture being drawn, of the one now shown; shown, refused */
 static double s_part = 0.5; /* where the added picture is, from step k-1 (0) to step k (1) */
 static uint32_t s_count[5]; /* steps, pictures, pairs, steps left as they are, pairs over 2 VBlanks */
@@ -350,7 +350,7 @@ static void begin(struct CPUState* cpu, uint32_t address)
     (void)cpu; (void)address;
     if (!in_fight()) return;
     if (!s_off && s_b_next) {
-        s_pair = s_sixty && s_at < STEP ? 3 : 2;
+        s_pair = s_now && s_at < STEP ? 3 : 2;
         s_b_next = 0;
         keep(DISPLAY, COUNT(DISPLAY), s_display);
         s_display[1] -= 1u;                 /* the loop has already counted this turn */
@@ -360,6 +360,9 @@ static void begin(struct CPUState* cpu, uint32_t address)
     s_pair = 0;
     if (s_was_good) places_in(&s_was);      /* step k-1, exactly */
     s_begun = rd(VBLANKS);
+    /* The runtime could not place a picture (another renderer, 16:9, fast forward): 50 for 20 seconds, then ask again. */
+    s_now = s_sixty && !s_rest;
+    if (s_rest) --s_rest;
     ++s_count[0];
     log_step();
     if (s_off) return;
@@ -388,8 +391,8 @@ static void draw(struct CPUState* cpu, uint32_t address)
     s_moment_set[0] = 0;
     if (s_off || !in_fight()) return;
     if (s_pair == 2) {
-        if (s_sixty && s_at == STEP) moment();
-        if (s_sixty) s_at -= STEP;          /* the first refresh of the next step */
+        if (s_now && s_at == STEP) moment();
+        if (s_now) s_at -= STEP;          /* the first refresh of the next step */
         return;
     }
     if (s_pair != 3 && (rd(PAUSED) != 0 || rd(RUNNING) == 0 || (rd(PHASE) & 0xFFFFu) != PHASE_FIGHT || rd(VBLANKS) != s_begun)) {
@@ -398,7 +401,7 @@ static void draw(struct CPUState* cpu, uint32_t address)
     }
     if (s_pair != 3) s_pair = 1;
     s_part = 0.5;
-    if (s_sixty) { s_part = s_at / (double)STEP; moment(); }
+    if (s_now) { s_part = s_at / (double)STEP; moment(); }
     keep(DRAWING, COUNT(DRAWING), s_drawing);
     if (s_watch) for (uint32_t i = 0; i < RAM_WORDS; ++i) s_before[i] = rd(0x80000000u + 4u * i);
     half_way();
@@ -428,7 +431,7 @@ static void vsync(struct CPUState* cpu, uint32_t address)
     if (s_logged) s_log[s_logged - 1][8] = s_log[s_logged - 1][8] << 8 | ((rd(VBLANKS) - s_log[s_logged - 1][0]) & 255u);
     if (s_off || s_pair == 0) return;
     if (s_pair == 2 && rd(VBLANKS) - s_begun >= STEP_VBLANKS) ++s_count[4];
-    if (s_sixty) { if (s_pair != 2) cpu->gpr[4] = 1; return; }      /* no wait; the last one waits as the stock game */
+    if (s_now) { if (s_pair != 2) cpu->gpr[4] = 1; return; }      /* no wait; the last one waits as the stock game */
     cpu->gpr[4] = 0;                        /* the next VBlank */
 }
 
@@ -449,8 +452,11 @@ static int pads(struct CPUState* cpu, uint32_t address)
     (void)address;
     if (cpu->gpr[31] != RA_PADS || !in_fight()) return 0;
     /* The end of picture has just shown the picture of the call before, and sent this one's drawing. */
-    if (s_sixty && s_moment_set[1])
-        ++s_sixty_count[!psx_mod_present_display_at((int32_t)(s_moment[1] - (rd(VBLANKS) + 1u) * SIXTHS) * 65536 / SIXTHS)];
+    if (s_moment_set[1]) {
+        const int refused = !psx_mod_present_display_at((int32_t)(s_moment[1] - (rd(VBLANKS) + 1u) * SIXTHS) * 65536 / SIXTHS);
+        ++s_sixty_count[refused];
+        if (refused) s_rest = 500;
+    }
     s_moment[1] = s_moment[0]; s_moment_set[1] = s_moment_set[0]; s_moment_set[0] = 0;
     if (!s_off && (s_pair == 1 || s_pair == 3)) return 1;
     s_pair = 0;                             /* the step is over */
@@ -459,7 +465,7 @@ static int pads(struct CPUState* cpu, uint32_t address)
 
 static void forget(void)
 {
-    s_pair = s_b_next = s_was_good = s_half = s_moment_set[0] = s_moment_set[1] = 0; s_at = REFRESH;
+    s_pair = s_b_next = s_was_good = s_half = s_moment_set[0] = s_moment_set[1] = s_rest = 0; s_at = REFRESH;
     psx_mod_set_guest_cycle_scale_gate(0);
 }
 
