@@ -10,6 +10,9 @@ Dragon Ball - Final Bout (Europe, SLES-03735) translated to native code with psx
 - **Release order**: trial kits without a tag (`gh workflow run setup-kit.yml --ref release`), audit, Windows smoke test by run id, the macOS
   kit installed and played as a new player would, every placeholder filled, the owner's yes, the tag on `release`, then the README of `main`.
 - `main` follows psxrecomp; `release` holds the older layout that the kits need. Commits by BenGlut with the GitHub noreply address, no co-author line.
+- **What a player uses is on both branches, with the same files**: the mods, their plugins and the tools. A new one goes in both in the same
+  piece of work, with its build lines in `title.toml` on `main` and in `CMakeLists.txt` on `release`. Every kit is made from `release`: merge the
+  work branch there before the tag. This must print nothing: `git diff origin/main origin/release -- mods/plugins mods/preloaded/packages/dbfb.* tools/assets`.
 - After a change of `tools/assets/dbfb_hdpack.py`: `python3 tools/assets/selftest_hdpack.py`.
 - Once in each clone: `git config core.hooksPath tools/hooks` (refuses to push a private address). Before a push: `python3 tools/checks.py`.
 - `tools/checks.py`, `tools/hooks/pre-push`, `.github/workflows/checks.yml` and `.github/ISSUE_TEMPLATE/` are made here and copied by the three

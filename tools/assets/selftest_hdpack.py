@@ -4,6 +4,10 @@ With --ai it also downloads Real-ESRGAN and runs pass 2; a computer without a us
 import os, struct, subprocess, sys, tempfile, zlib
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
 import dbfb_hdpack as hd
+cpp = os.path.join(here, '..', '..', 'mods', 'plugins', 'dbfb_hd_textures.cpp')     # the launcher's copy of the version
+if os.path.isfile(cpp):
+    with open(cpp, encoding='utf-8') as f: v = int(f.read().split('kToolVersion = ')[1].split(';')[0])
+    assert v == hd.VERSION, 'kToolVersion (%d) and VERSION (%d) differ: the launcher would make the pack at every start' % (v, hd.VERSION)
 
 def colours():
     """a picture that came back from the AI pass a few levels off gets its average colour back"""

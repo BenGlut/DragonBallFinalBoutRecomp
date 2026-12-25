@@ -10,3 +10,9 @@ static_overlays = true
 # OpenBIOS only: no retail BIOS image is needed to build (release mode otherwise
 # also requires SCPH1001).
 bios_stems = ["OpenBIOS"]
+# HD textures switch of the launcher (dbfb.hd-textures): runs tools/assets/dbfb_hdpack.py on the launcher's worker thread.
+worker_safe = true
+hook_sources = ["mods/plugins/dbfb_hd_textures.cpp"]
+
+[build.source_definitions]
+"mods/plugins/dbfb_hd_textures.cpp" = ['DBFB_SOURCE_DIR="@TITLE@"']

@@ -34,6 +34,6 @@
 2. Return to psxrecomp master when it takes the recomp-image-core fix.
 3. Widescreen: find the fight camera and check whether it uses the GTE; keep the health bars at the edges.
 4. HD textures: measure psxrecomp #1180 (smaller pictures in memory, all ready before the fight). The one-click
-   switch is ready on the branch `hd-button`, for the next kit.
+   switch comes with 0.2.0.
 5. Mods: a "watch" mode (computer against computer), faster loading.
 6. A whole tournament and the ending, then a session of an hour.
