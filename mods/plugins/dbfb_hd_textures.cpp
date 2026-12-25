@@ -24,6 +24,14 @@
 namespace fs = std::filesystem;
 using namespace PSXRecompV4;
 
+/* Set by the build; without them the tool is looked for beside the game, with the usual Python names. */
+#ifndef DBFB_PYTHON
+#define DBFB_PYTHON "python3"
+#endif
+#ifndef DBFB_SOURCE_DIR
+#define DBFB_SOURCE_DIR ""
+#endif
+
 namespace {
 
 constexpr const char* kTool = "dbfb_hdpack.py";
