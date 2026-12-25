@@ -160,7 +160,7 @@ a progress bar and a **Cancel** button. It takes 6 to 8 minutes on an Apple Sili
 press **PLAY**. After a **Cancel**, press **PLAY** to try again, or turn the switch off to play without HD textures. Choose
 OpenGL and an internal resolution of 4x or more.
 
-Each picture becomes four times larger, in two passes. We call it **TwinPass HD**:
+Each picture becomes four times larger, in two passes. We call it **DualPass HD**:
 
 1. **Clean-up.** The outlines of the drawing are rounded, without adding any new colour.
 2. **AI.** [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) smooths the fighters and the arenas. It is optional,
@@ -178,7 +178,7 @@ choose its folder there. This is what the game shows:
 | **On** | On, with a pack in its folder | The pack in that folder |
 | Off | On, with a pack in its folder | The pack in that folder |
 
-The pack made from your disc has its own folder, `mods/texture-packs/SLES-03735-twinpass`, beside the game. It stays there when you
+The pack made from your disc has its own folder, `mods/texture-packs/SLES-03735-dualpass`, beside the game. It stays there when you
 turn the switch off, so turning it on again is immediate. A pack that you made with version 0.1.0, in the folder `SLES-03735`, is
 checked and moved there in about a minute. A pack that someone else made, or that you changed, is never touched. The pack made
 from your disc is game data: keep it for yourself.
@@ -189,7 +189,7 @@ from your disc is game data: keep it for yourself.
 In the folder you unzipped, once the game is built (on Windows, `python` instead of `python3`):
 
 ```bash
-python3 tools/assets/dbfb_hdpack.py "/path/to/Dragon Ball - Final Bout (Europe).cue" --out build-release/mods/texture-packs/SLES-03735-twinpass --ai
+python3 tools/assets/dbfb_hdpack.py "/path/to/Dragon Ball - Final Bout (Europe).cue" --out build-release/mods/texture-packs/SLES-03735-dualpass --ai
 ```
 
 Then turn on **HD Textures (from your disc)** in the **Mods** page.
@@ -214,7 +214,7 @@ folder and use an unmodified image. The Japanese and American versions are not s
 <summary><b>The HD textures do not show</b></summary>
 
 Check that **HD Textures (from your disc)** is on in the **Mods** page, that the renderer is OpenGL, and that the pictures are in
-`mods/texture-packs/SLES-03735-twinpass/dbfb-texture-replacements`, beside the game. If **HD Texture Packs** is on too, the
+`mods/texture-packs/SLES-03735-dualpass/dbfb-texture-replacements`, beside the game. If **HD Texture Packs** is on too, the
 folder chosen there is used: turn it off to see the pack made from your disc. A save state made without the pack shows the
 original textures until the next screen loads. The game's log says which folder is loaded, in the lines with `texture pack`.
 </details>
@@ -247,7 +247,7 @@ build/quick/Dragon_Ball_Final_Bout
 ```
 
 It takes about 3 minutes on an Apple Silicon Mac. The saves are then in the `saves` folder of the repository, and an HD pack
-goes to `build/quick/mods/texture-packs/SLES-03735-twinpass`.
+goes to `build/quick/mods/texture-packs/SLES-03735-dualpass`.
 
 **Release kits** are built from the [`release`](https://github.com/BenGlut/DragonBallFinalBoutRecomp/tree/release) branch,
 with [BenGlut/psxrecomp, branch `dragon-ball-final-bout-kit`](https://github.com/BenGlut/psxrecomp/tree/dragon-ball-final-bout-kit).

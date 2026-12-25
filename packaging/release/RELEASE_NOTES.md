@@ -9,12 +9,13 @@ Dragon Ball - Final Bout Recompiled, for macOS (Apple Silicon), Windows x64 and 
 - **HD textures in one click.** Turn on **HD Textures (from your disc)** in the launcher's **Mods** page. The pack is made from your disc, once, with a progress bar and a **Cancel** button. [More about it](https://github.com/BenGlut/DragonBallFinalBoutRecomp#hd-textures).
 - **Damaged drawings are left out.** Some graphics cards return noise or stripes without an error. Every drawing that comes back from the AI pass is compared with the original, and a damaged one keeps the clean-up pass.
 - **Your own packs are safe.** The pack made from your disc has its own folder. A pack that you changed, or that someone else made, is never touched, and you can still choose it in **HD Texture Packs**.
+- **New name: DualPass HD.** Version 0.1.0 called the method TwinPass HD. It is the same method, and it makes the same pictures.
 
 The game itself plays as in 0.1.0.
 
 ## If you have 0.1.0
 
-Unzip 0.2.0 in a new folder and build the game again. Copy `build-release/saves` from the old folder to keep your memory cards, and `build-release/mods/texture-packs` to keep an HD pack that you already made: when you turn the new switch on, the pack is checked and moved to its new folder, `SLES-03735-twinpass`, in about a minute. A pack that you changed, or that someone else made, is not touched.
+Unzip 0.2.0 in a new folder and build the game again. Copy `build-release/saves` from the old folder to keep your memory cards, and `build-release/mods/texture-packs` to keep an HD pack that you already made: when you turn the new switch on, the pack is checked and moved to its new folder, `SLES-03735-dualpass`, in about a minute. A pack that you changed, or that someone else made, is not touched.
 
 ## What was tested, and where
 
