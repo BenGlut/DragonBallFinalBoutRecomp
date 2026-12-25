@@ -170,7 +170,7 @@ Every key can be changed in the launcher's **Controller** page.
 ## HD textures
 
 [`tools/assets/dbfb_hdpack.py`](tools/assets/dbfb_hdpack.py) reads the pictures on **your** disc and makes them four
-times larger, in two passes. We call it **TwinPass HD**:
+times larger, in two passes. We call it **DualPass HD**:
 
 1. **Clean-up.** The outlines of the drawing are rounded, without adding any new colour.
 2. **AI.** [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) smooths the fighters and the arenas. It is optional, and
