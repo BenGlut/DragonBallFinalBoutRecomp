@@ -24,7 +24,7 @@
 
 ## Next steps
 
-1. Publish the repository, then list it in the psxrecomp README (needs the owner's go-ahead).
+1. List the project in the psxrecomp README (needs the owner's go-ahead).
 2. Return to psxrecomp master when it takes the recomp-image-core fix.
 3. Widescreen: find the fight camera and check whether it uses the GTE; keep the health bars at the edges.
 4. HD textures: decode the `Psdp` blocks (unpacker in STEP40 at 0x80042C44) to build a pack from the player's own disc.
