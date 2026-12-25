@@ -341,6 +341,30 @@ static int sky_composite_matches(const SkyLayout *layout,
     return 1;
 }
 
+/* Stage 3's panorama is translucent, and the renderer stretches opaque sprites
+ * only. Each of its rows is one tile set side by side, so the tile is repeated
+ * in the side margins instead, from one whole tile a row: a second one would be
+ * blended over the first. */
+static int repeat_blended_rows(const SkyLayout *layout, const uint32_t *primitives,
+                               uint32_t count) {
+    uint32_t row, column, i, tagged = 0;
+    int last_y = 0;
+    for (row = 0; row < layout->rows; ++row)
+        for (column = 1; column < layout->columns; ++column)
+            if (psx_mod_read_half(0x801B0008u + (row * layout->columns + column) * 2u) !=
+                psx_mod_read_half(0x801B0008u + row * layout->columns * 2u)) return 0;
+    for (i = 0; i < count; ++i) {
+        int y = (int16_t)psx_mod_read_half(primitives[i] + 10u);
+        if (psx_mod_read_word(primitives[i] + 4u) >> 24 != 0x66u ||
+            psx_mod_read_word(primitives[i] + 16u) != 0x00200020u ||
+            (tagged && y == last_y)) continue;
+        psx_mod_tag_widescreen_repeat_rect(primitives[i], 32);
+        last_y = y;
+        ++tagged;
+    }
+    return tagged == layout->rows;
+}
+
 static int tag_sky_composite(uint32_t first) {
     uint32_t bank, opcode, first_uv, column;
     uint32_t primitives[WS_SKY_MAX_PRIMITIVES];
@@ -377,7 +401,10 @@ static int tag_sky_composite(uint32_t first) {
                                    primitives, &count, gradients)) continue;
         for (i = 0; i < layout.gradients; ++i)
             gpu_ws_tag_background_prim(gradients[i]);
-        for (i = 0; i < count; ++i)
+        if (layout.blend) {
+            if (!repeat_blended_rows(&layout, primitives, count))
+                psx_mod_counter_add("dbfb.ws.sky_not_repeated", 1u);
+        } else for (i = 0; i < count; ++i)
             gpu_ws_tag_background_prim(primitives[i]);
         psx_mod_counter_add("dbfb.ws.sky", count);
         psx_mod_counter_add("dbfb.ws.gradient", layout.gradients);
@@ -433,10 +460,13 @@ static void widescreen_activate(void)
 
 static int widescreen_stats(const char* args, char* out, int cap)
 {
+    GpuWsTagStats background;                   /* refused: found by this mod, not widened by the renderer */
     (void)args;
-    return snprintf(out, (size_t)cap, "{\"margin\":%d,\"fight\":%d,\"layout\":%d,\"width\":%u,\"stage\":%u}",
+    gpu_ws_get_tag_stats(0, &background);
+    return snprintf(out, (size_t)cap, "{\"margin\":%d,\"fight\":%d,\"layout\":%d,\"width\":%u,\"stage\":%u,\"refused\":%llu}",
                     (int)psx_mod_widescreen_x_margin(), fight_scene(), fight_scene() && combat_layout_matches(),
-                    (unsigned)psx_mod_display_width(), (unsigned)(psx_mod_read_half(0x8003BBCAu) >> 8)) > 0;
+                    (unsigned)psx_mod_display_width(), (unsigned)(psx_mod_read_half(0x8003BBCAu) >> 8),
+                    (unsigned long long)background.tag_rejected) > 0;
 }
 
 PSX_MOD_CONSTRUCTOR(dbfb_widescreen_register)
