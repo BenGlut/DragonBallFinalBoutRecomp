@@ -5,8 +5,8 @@ For macOS (Apple Silicon), Windows x64 and Linux x64.
 ## New in 0.2.0
 
 - **HD textures in one click.** Turn on **HD Textures (from your disc)** in the **Mods** page. The pack is made once, with a progress bar and a **Cancel** button.
-- **Damaged drawings are left out.** Some graphics cards return noise or stripes: such a drawing keeps the clean-up pass.
-- **Your own packs are safe.** Our pack has its own folder. A pack that you changed, or that someone else made, is never touched.
+- **Damaged drawings are left out.** If the graphics card returns noise or stripes, the drawing keeps the clean-up pass.
+- **Your own packs are safe.** A pack that you changed, or that someone else made, is never touched.
 - **No more dark dots** round smoke in HD.
 - **New name: DualPass HD**, called TwinPass HD in 0.1.0.
 
@@ -14,16 +14,16 @@ The game itself plays as in 0.1.0.
 
 ## If you have 0.1.0
 
-Unzip 0.2.0 in a new folder and build again. From the old `build-release`, copy `saves` (memory cards) and `mods/texture-packs` (HD pack: corrected and moved when you turn the switch on).
+Unzip 0.2.0 in a new folder and build again. From the old `build-release`, copy `saves` (memory cards) beside the new program, and `mods/texture-packs` (HD pack) into the new `build-release/mods`. The switch then corrects the pack.
 
 ## What was tested, and where
 
 | | macOS | Windows | Linux |
 |---|---|---|---|
-| Kit built, contents checked | TO CHECK | TO CHECK | TO CHECK |
-| HD tool, made-up pictures | TO CHECK | TO CHECK | TO CHECK |
-| HD switch, real disc | TO CHECK | **No** | **No** |
-| A fight in HD | TO CHECK | **No** | **No** |
+| Kit built, contents checked | Yes | Yes | Yes |
+| HD tool, made-up pictures | Yes | Yes | Yes |
+| HD switch, real disc | Yes | **No** | **No** |
+| A fight in HD | Yes | **No** | **No** |
 
 Tell us how it runs there in the [issues](https://github.com/BenGlut/DragonBallFinalBoutRecomp/issues).
 

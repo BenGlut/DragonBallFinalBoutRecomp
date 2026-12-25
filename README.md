@@ -124,10 +124,9 @@ brew install cmake ninja python
 3. Wait while the game is built: about **3 minutes** on an Apple Silicon Mac. The launcher then restarts by itself.
 4. Click **Confirm BIOS and Disc**, then **▶ PLAY**. From then on, opening `Dragon_Ball_Final_Bout` goes straight to the launcher.
 
-Your saves are the memory cards in **`build-release/saves`** (`card1.mcd`, `card2.mcd`), inside the folder you unzipped. If that
-folder does not exist, look in `saves`, beside the program. For a new version, unzip it into a new folder, run the setup again,
-then copy your old card files into the same place of the new one. Keep the old folder until you have seen your saves in the new
-version.
+Your saves are the memory cards in the **`saves`** folder (`card1.mcd`, `card2.mcd`), beside the program you unzipped. Version
+0.1.0 kept them in `build-release/saves`. For a new version, unzip it into a new folder, run the setup again, then copy your old
+card files into the `saves` folder of the new one. Keep the old folder until you have seen your saves in the new version.
 
 > [!TIP]
 > **macOS says the app "cannot be opened" or "is damaged"?** The download is not signed by Apple. In Terminal, run this once
@@ -157,8 +156,8 @@ Every key can be changed in the launcher's **Controller** page.
 
 Turn on **HD Textures (from your disc)** in the **Mods** page. The launcher makes the pack from **your** disc right away, with
 a progress bar and a **Cancel** button. It takes 6 to 8 minutes on an Apple Silicon Mac, once, and uses about 610 MB. Then
-press **PLAY**. After a **Cancel**, press **PLAY** to try again, or turn the switch off to play without HD textures. Choose
-OpenGL and an internal resolution of 4x or more.
+press **PLAY**. After a **Cancel**, the pack is started again when you press **PLAY** or open the launcher; turn the switch off to
+play without HD textures. Choose OpenGL and an internal resolution of 4x or more.
 
 Each picture becomes four times larger, in two passes. We call it **DualPass HD**:
 
