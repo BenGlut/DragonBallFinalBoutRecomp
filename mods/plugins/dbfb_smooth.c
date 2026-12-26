@@ -24,8 +24,8 @@
  *
  * The added picture is drawn half-way between step k-1 and step k: camera, sky and the parts of both
  * fighters are placed there before the drawing and put back after it, so the game never sees them. Not when
- * the camera cuts or a fighter jumps to another place. Left at 25 a second for now: effect models, moving
- * parts of the stages. "still" shows step k in both pictures, to test the timing alone.
+ * the camera cuts or a fighter jumps to another place. Effect models (balls of energy, rings) too. Left at 25 a
+ * second for now: flat effects, trails, moving parts of the stages. "still" shows step k in both pictures, to test the timing alone.
  *
  * "sixty" (DEVELOPMENT, A/B test): the added pictures are placed for a 60 Hz screen. The step keeps its 2 VBlanks
  * of 50 Hz. One picture of 60 Hz lasts 5/6 VBlank, so a step of 12/6 holds 2 or 3 of them (12 in 5 steps), each
@@ -119,7 +119,8 @@ enum {
     VIEW = 0x8003BDC8u, VIEW_COPY = 0x8003B870u,    /* camera matrix */
     PARTS_1 = 0x80079174u, PARTS_2 = 0x80079DF4u, PARTS = 30u, PART_WORDS = 20u,
     PARENT = 18u,                                   /* word of the record */
-    EFFECTS = 0x8007C6E4u, EFFECT_WORDS = 60u * 20u,        /* effect models, same records */
+    EFFECTS = 0x8007C6E4u, EFFECT_COUNT = 60u, EFFECT_WORDS = EFFECT_COUNT * PART_WORDS,    /* effect models, same records */
+    SHOWN = 0x8007C234u, SHOWN_WORDS = 5u,          /* GsDOBJ5 of each effect: attribute (bit 31: hidden), place, model */
     SKY_X = 0x800A9A20u, SKY_MAP = 0x801B0004u,     /* scroll; columns of 32 pixels in the low byte */
     SKY_FIRST = 0x800A870Cu, SKY_WORDS = 25u,       /* gradients: X, Y, colour of each corner */
     SKY_Y = 0x800A9A18u                             /* X, Y of the panorama */
@@ -127,11 +128,13 @@ enum {
 static const uint8_t SKY_CORNERS[] = { 0, 2, 4, 6, 9, 11, 13, 15, 18, 20, 22, 24 };
 typedef struct Places {
     uint32_t view[8], copy[8], parts[2][PARTS * PART_WORDS], sky[SKY_WORDS], sky_y, sky_x;
-    uint32_t effects[EFFECT_WORDS];
+    uint32_t effects[EFFECT_WORDS], shown[EFFECT_COUNT * SHOWN_WORDS];     /* shown: never written back */
 } Places;
 static Places s_was, s_is;
 static int s_was_good, s_half, s_still;
 static uint32_t s_half_count[3];    /* half-way, camera cuts, fighters left at step k */
+static uint32_t s_effect_count[2];  /* effects moved, left at step k */
+static int s_effects_off;           /* DEVELOPMENT: as in 0.3.0 */
 static double s_most[2];            /* DEVELOPMENT: the largest turn (cosine) and move of the camera so far */
 
 static void words_in(uint32_t a, uint32_t* to, uint32_t n) { for (uint32_t i = 0; i < n; ++i) to[i] = rd(a + 4u * i); }
@@ -146,7 +149,7 @@ static void places_in(Places* p)
     words_in(PARTS_1, p->parts[0], PARTS * PART_WORDS); words_in(PARTS_2, p->parts[1], PARTS * PART_WORDS);
     words_in(SKY_FIRST, p->sky, SKY_WORDS);
     p->sky_y = rd(SKY_Y); p->sky_x = rd(SKY_X);
-    words_in(EFFECTS, p->effects, EFFECT_WORDS);
+    words_in(EFFECTS, p->effects, EFFECT_WORDS); words_in(SHOWN, p->shown, EFFECT_COUNT * SHOWN_WORDS);
 }
 
 static void places_out(const Places* p)
@@ -238,23 +241,45 @@ static uint32_t half_y(uint32_t was, uint32_t is)
     return (is & 0xFFFFu) | (uint32_t)(uint16_t)(int16_t)floor(a + (b - a) * s_part) << 16;
 }
 
+/* One record, relative to its parent: a part of a body or an effect. 0: it went to another place, further than `far`. */
+static int half_place(const uint32_t* was, const uint32_t* is, uint32_t* to, double far)
+{
+    double a[3][3], b[3][3], m[3][3], la[3], lb[3], move = 0;
+    if (was[PARENT] != is[PARENT] || !memcmp(was + 1, is + 1, 8 * sizeof *is)) return 1;
+    for (int k = 6; k < 9; ++k) { const double d = (double)(int32_t)is[k] - (int32_t)was[k]; move += d * d; }
+    if (move > far * far) return 0;
+    for (int k = 6; k < 9; ++k)
+        to[k] = (uint32_t)(int32_t)floor((int32_t)was[k] + ((double)(int32_t)is[k] - (int32_t)was[k]) * s_part);
+    if (!directions(was + 1, 1, a, la) || !directions(is + 1, 1, b, lb) || !half_turn(a, b, m)) return 1;
+    for (int i = 0; i < 3; ++i) la[i] += (lb[i] - la[i]) * s_part;
+    matrix_words(m, la, 1, to + 1);
+    return 1;
+}
+
 /* Parts are placed relative to their parent, so limbs stay whole. 0: this fighter went to another place. */
 static int half_parts(const uint32_t* was, const uint32_t* is, uint32_t* to)
 {
     memcpy(to, is, PARTS * PART_WORDS * sizeof *to);
     for (uint32_t p = 0; p < PARTS; ++p, was += PART_WORDS, is += PART_WORDS, to += PART_WORDS) {
-        double a[3][3], b[3][3], m[3][3], la[3], lb[3], move = 0;
         to[0] = 0;
-        if (was[PARENT] != is[PARENT] || !memcmp(was + 1, is + 1, 8 * sizeof *is)) continue;
-        for (int k = 6; k < 9; ++k) { const double d = (double)(int32_t)is[k] - (int32_t)was[k]; move += d * d; }
-        if (move > 1500.0 * 1500.0) return 0;       /* TO MEASURE */
-        for (int k = 6; k < 9; ++k) 
-            to[k] = (uint32_t)(int32_t)floor((int32_t)was[k] + ((double)(int32_t)is[k] - (int32_t)was[k]) * s_part);
-        if (!directions(was + 1, 1, a, la) || !directions(is + 1, 1, b, lb) || !half_turn(a, b, m)) continue;
-        for (int i = 0; i < 3; ++i) la[i] += (lb[i] - la[i]) * s_part;
-        matrix_words(m, la, 1, to + 1);
+        if (!half_place(was, is, to, 1500.0)) return 0;     /* TO MEASURE */
     }
     return 1;
+}
+
+/* A ball of energy goes 180 to 260 a step, straight. A record is used again by the next effect: only one that shows
+ * the same model at both steps is moved, and not when it jumps. An effect held by a fighter follows in any case:
+ * its place is computed again now, and once more for the stock picture. */
+static void half_effects(uint32_t* to)
+{
+    for (uint32_t e = 0; e < EFFECT_COUNT; ++e, to += PART_WORDS) {
+        const uint32_t *a = s_was.shown + e * SHOWN_WORDS, *b = s_is.shown + e * SHOWN_WORDS;
+        to[0] = 0;
+        if (s_effects_off || (a[0] | b[0]) >> 31 || !b[2] || a[2] != b[2]) continue;
+        const uint32_t *was = s_was.effects + e * PART_WORDS, *is = s_is.effects + e * PART_WORDS;
+        if (!memcmp(was + 1, is + 1, 8 * sizeof *is)) continue;
+        ++s_effect_count[!half_place(was, is, to, 1024.0)];
+    }
 }
 
 /* Before the added drawing. What it changes is put back by places_out(&s_is). */
@@ -281,8 +306,7 @@ static void half_way(void)
         if (turn > width / 2) turn -= width; else if (turn < -width / 2) turn += width;
         h.sky_x = (s_is.sky_x & 0xFFFF0000u) | (uint16_t)(((x - (int)(turn * (1.0 - s_part))) % width + width) % width);
     }
-    /* An effect held by a fighter follows: computed again now, and once more for the stock picture. */
-    for (uint32_t i = 0; i < EFFECT_WORDS; i += PART_WORDS) h.effects[i] = 0;
+    half_effects(h.effects);
     places_out(&h);
     s_half = 1;
     ++s_half_count[0];
@@ -479,7 +503,9 @@ static int stats(const char* args, char* reply, int cap)
     if (!strcmp(args, "off") || !strcmp(args, "on")) { s_off = args[1] == 'f'; forget(); }
     if (!strcmp(args, "still") || !strcmp(args, "half")) { s_still = args[0] == 's'; forget(); }
     if (!strcmp(args, "sixty") || !strcmp(args, "fifty")) { s_sixty = args[0] == 's'; forget(); }
+    if (!strcmp(args, "effects 25") || !strcmp(args, "effects 60")) { s_effects_off = args[8] == '2'; forget(); }
     if (!strcmp(args, "clear")) {
+        s_effect_count[0] = s_effect_count[1] = 0;
         s_sixty_count[0] = s_sixty_count[1] = 0;
         s_logged = 0; memset(s_count, 0, sizeof s_count);
         memset(s_half_count, 0, sizeof s_half_count); s_most[0] = 1; s_most[1] = 0;
@@ -530,9 +556,10 @@ static int stats(const char* args, char* reply, int cap)
     }
     snprintf(reply, (size_t)cap, "{\"off\":%d,\"steps\":%u,\"pictures\":%u,\"pairs\":%u,\"left\":%u,\"late\":%u,\"scale\":%u,"
              "\"half\":%u,\"cuts\":%u,\"jumps\":%u,\"turn_cos\":%.4f,\"move\":%.3f,"
-             "\"sixty\":%d,\"placed\":%u,\"refused\":%u}",
+             "\"sixty\":%d,\"placed\":%u,\"refused\":%u,\"effects\":%u,\"effects_left\":%u}",
              s_off, s_count[0], s_count[1], s_count[2], s_count[3], s_count[4], psx_mod_guest_cycle_scale(),
-             s_half_count[0], s_half_count[1], s_half_count[2], s_most[0], s_most[1], s_sixty, s_sixty_count[0], s_sixty_count[1]);
+             s_half_count[0], s_half_count[1], s_half_count[2], s_most[0], s_most[1], s_sixty, s_sixty_count[0], s_sixty_count[1],
+             s_effect_count[0], s_effect_count[1]);
     return 0;
 }
 
@@ -541,6 +568,8 @@ static void smooth_activate(void)
     memset(s_count, 0, sizeof s_count);
     const char* sixty = getenv("DBFB_SIXTY");   /* DEVELOPMENT: 0 = 50 pictures, for a recording */
     s_sixty = !sixty || *sixty != '0';
+    const char* effects = getenv("DBFB_EFFECTS");   /* DEVELOPMENT: 25 = effects as in 0.3.0 */
+    s_effects_off = effects && *effects == '2';
     if (s_sixty) psx_mod_use_timed_pictures();
     forget();
     psx_mod_set_function_replacement(FN_HITS, hits);
