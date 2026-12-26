@@ -1,0 +1,103 @@
+{
+ "version": "0.3.1",
+ "where": "macOS, OpenGL 4x, development build of the 0.3.0 kit (engine 1513ecec plus a counter), HD pack tool version 4, unchanged since 0.3.0",
+ "scenes": {
+  "start and intro": [
+   7120,
+   7232
+  ],
+  "demonstration fight": [
+   1004013,
+   1004013
+  ],
+  "menu, tournament": [
+   11362,
+   11362
+  ],
+  "title and main menu": [
+   4788,
+   4788
+  ],
+  "menu, battle: characters": [
+   13562,
+   13562
+  ],
+  "menu, build-up": [
+   23306,
+   23306
+  ],
+  "menu, options": [
+   16820,
+   16820
+  ],
+  "fight, stage 0": [
+   129025,
+   129025
+  ],
+  "fight, stage 1": [
+   161635,
+   161635
+  ],
+  "fight, stage 2": [
+   177384,
+   177384
+  ],
+  "fight, stage 3": [
+   187946,
+   187946
+  ],
+  "fight, stage 4": [
+   154391,
+   154391
+  ],
+  "fight, stage 5": [
+   111310,
+   111310
+  ],
+  "fight, stage 6": [
+   156995,
+   156995
+  ],
+  "fight, stage 7": [
+   181077,
+   181077
+  ],
+  "fight, stage 8": [
+   143154,
+   143154
+  ],
+  "fight, stage 9": [
+   166712,
+   166712
+  ],
+  "fight, stage 10": [
+   97498,
+   97498
+  ],
+  "character choice": [
+   1800,
+   1800
+  ],
+  "fight lost: ready, K.O., continue, game over": [
+   701950,
+   701950
+  ],
+  "tournament: stage, characters, entry, table, fight 1": [
+   171080,
+   171084
+  ],
+  "memory card screen": [
+   182842,
+   182842
+  ]
+ },
+ "files": {
+  "looked_at": 48,
+  "with_pictures": 37,
+  "read_by_the_tool": 37
+ },
+ "left_out": [
+  "films (.STR): moving pictures, not textures",
+  "Bandai logo at the start: for some pictures the game also draws a black area behind it, read from what a film left in video memory; it is not a picture of the disc"
+ ]
+}

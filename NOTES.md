@@ -112,7 +112,14 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
   Micro Machines V3 uses the same rule.
 - A save state keeps the list of HD pictures of its pack. After a change of that list, the original textures show until the
   next screen loads.
-- Result in a fight: 94 to 97 % of the textured draws use the pack, 50 frames/s with it.
+- Counted in the running game (`docs/hd-coverage.json`, 2026-12-26): every textured draw has its HD picture in the title, all menus
+  opened, the 11 stages, a lost fight to its game over, a tournament up to its first fight and the memory card screen. Two things
+  stay original: the films, and a black area drawn behind the Bandai logo, read from what a film left in video memory. Not counted:
+  the end of a won fight, the fights of a tournament and of the build-up, the ending, the choice of buttons in the options.
+- At the start of a fight the pictures are read while the screen fades in from black: in the first 20 pictures of the fade 94 % of
+  the draws already show in HD, then 99.9 % or more (Mac, internal disk).
+- Every file of the disc that is not a film was looked at: 37 of 48 hold TIMs and the tool reads them all. The rest is sound,
+  programs and tables. Not looked for: pictures without a TIM header inside the programs; the count above would show them.
 - The pack needed six engine fixes to show fully. They are in the engine used since 0.2.0; without them, a fight whose HD pictures
   are larger than the 64 MiB decode budget keeps most original textures.
 
