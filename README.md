@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/readme/hero.webp" alt="Pan fights Boo. A line moves across the picture: original textures on its left, DualPass HD textures on its right" width="760">
+  <img src="docs/readme/hero.webp" alt="Super Vegeta gathers his energy in front of Cell, then they trade blows. A line moves across the picture: original textures on its left, DualPass HD textures on its right" width="760">
 </p>
 
 <p align="center"><sub>Recorded from this port. Left of the line: the original textures. Right: <b>DualPass HD</b>, made from your own disc.</sub></p>
