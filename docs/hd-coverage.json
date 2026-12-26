@@ -75,8 +75,8 @@
    97498
   ],
   "character choice": [
-   1800,
-   1800
+   39504,
+   39504
   ],
   "fight lost: ready, K.O., continue, game over": [
    701950,
@@ -89,6 +89,14 @@
   "memory card screen": [
    182842,
    182842
+  ],
+  "fight against the computer, not finished": [
+   3939047,
+   3939047
+  ],
+  "build-up: choice, fight won, level up, save": [
+   1136790,
+   1136790
   ]
  },
  "files": {

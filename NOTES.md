@@ -114,8 +114,9 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
   next screen loads.
 - Counted in the running game (`docs/hd-coverage.json`, 2026-12-26): every textured draw has its HD picture in the title, all menus
   opened, the 11 stages, a lost fight to its game over, a tournament up to its first fight and the memory card screen. Two things
-  stay original: the films, and a black area drawn behind the Bandai logo, read from what a film left in video memory. Not counted:
-  the end of a won fight, the fights of a tournament and of the build-up, the ending, the choice of buttons in the options.
+  stay original: the films, and a black area drawn behind the Bandai logo, read from what a film left in video memory. The same for a
+  build-up fight, won, up to its save. Not counted: the end of a won battle, the fights of a tournament, the ending, the choice of
+  buttons in the options.
 - At the start of a fight the pictures are read while the screen fades in from black: in the first 20 pictures of the fade 94 % of
   the draws already show in HD, then 99.9 % or more (Mac, internal disk).
 - Every file of the disc that is not a film was looked at: 37 of 48 hold TIMs and the tool reads them all. The rest is sound,
@@ -163,6 +164,10 @@ option off, on, and off again, and its thresholds were written before the run. T
 - A first round of these used a fight that stood still (both life bars empty) and passed, because the threshold compared with the option off.
   It does not count. The rate test now fails when fewer than half of the pictures differ without the option.
 - One try to reach a throw between two players failed.
+- A save state really made with HD switched off, loaded after a new start with HD on (2026-12-26, kit of 0.3.0): 35 HD draws per guest
+  frame, the fight display in HD, stage and fighters original; the next fight 748, all HD.
+- CRC-32 of the overlay code was not seen once in 4,519 samples of the main thread in a fight at 60: the faster one of the engine's
+  branch `kit-next` would bring nothing here.
 - A save state with another HD pack's identity, loaded right after a start: 38 HD draws per guest frame instead of 928, nothing broken on
   the pictures looked at, and 723 in the next fight. In a session that has already shown the same pictures, HD stays on at once.
 
