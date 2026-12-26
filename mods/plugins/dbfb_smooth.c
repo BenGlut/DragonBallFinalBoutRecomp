@@ -96,7 +96,7 @@ static int s_pair;          /* 0: call as in the stock game; 1: call A; 2: call 
 static int s_b_next;        /* A was drawn: the next call is B */
 static uint32_t s_begun;    /* VBlank at which this step began */
 enum { SIXTHS = 6, REFRESH = 5, STEP = 12, BEHIND = 9 };  /* in 1/6 VBlank; BEHIND: how late every picture is shown */
-static int s_sixty, s_now, s_rest, s_at = REFRESH, s_moment_set[2];
+static int s_sixty, s_now, s_rest, s_no, s_at = REFRESH, s_moment_set[2];
 static uint32_t s_moment[2], s_sixty_count[2];  /* of the picture being drawn, of the one now shown; shown, refused */
 static double s_part = 0.5; /* where the added picture is, from step k-1 (0) to step k (1) */
 static uint32_t s_count[5]; /* steps, pictures, pairs, steps left as they are, pairs over 2 VBlanks */
@@ -360,7 +360,8 @@ static void begin(struct CPUState* cpu, uint32_t address)
     s_pair = 0;
     if (s_was_good) places_in(&s_was);      /* step k-1, exactly */
     s_begun = rd(VBLANKS);
-    /* The runtime could not place a picture (another renderer, 16:9, fast forward): 50 for 20 seconds, then ask again. */
+    /* The runtime could not place a picture (another renderer, 16:9, fast forward): 50 for 20 seconds, then ask again.
+       A first refusal may be the moment only (a save state has just been loaded): ask again after 5 steps. */
     s_now = s_sixty && !s_rest;
     if (s_rest) --s_rest;
     ++s_count[0];
@@ -455,7 +456,8 @@ static int pads(struct CPUState* cpu, uint32_t address)
     if (s_moment_set[1]) {
         const int refused = !psx_mod_present_display_at((int32_t)(s_moment[1] - (rd(VBLANKS) + 1u) * SIXTHS) * 65536 / SIXTHS);
         ++s_sixty_count[refused];
-        if (refused) s_rest = 500;
+        if (refused) s_rest = s_no ? 500 : 5;
+        s_no = refused;
     }
     s_moment[1] = s_moment[0]; s_moment_set[1] = s_moment_set[0]; s_moment_set[0] = 0;
     if (!s_off && (s_pair == 1 || s_pair == 3)) return 1;
@@ -465,7 +467,7 @@ static int pads(struct CPUState* cpu, uint32_t address)
 
 static void forget(void)
 {
-    s_pair = s_b_next = s_was_good = s_half = s_moment_set[0] = s_moment_set[1] = s_rest = 0; s_at = REFRESH;
+    s_pair = s_b_next = s_was_good = s_half = s_moment_set[0] = s_moment_set[1] = s_rest = s_no = 0; s_at = REFRESH;
     psx_mod_set_guest_cycle_scale_gate(0);
 }
 
