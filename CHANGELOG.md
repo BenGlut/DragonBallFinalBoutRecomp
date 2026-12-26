@@ -2,7 +2,7 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
-## 0.3.1 (not released)
+## 0.3.1 (2026-12-26)
 
 ### Changed
 
@@ -12,6 +12,7 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 ### Checked
 
 - HD textures counted in the running game: nothing is missing on the screens reached. See `docs/hd-coverage.json`.
+- A save state of 0.3.0 (main menu) and a Build-up save on the memory card load in 0.3.1.
 
 ### Known issues
 

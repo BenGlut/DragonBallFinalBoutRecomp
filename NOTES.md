@@ -182,6 +182,9 @@ option off, on, and off again, and its thresholds were written before the run. T
   in all 27, 13 to 18 points until it leaves the screen.
 - On film from power-on, HD on: auras, balls and two Meteor combos at close range, 59.7 new pictures a second for 56 s. No torn fighter
   and no misplaced effect on one picture a second, 90 pictures of the combos (three times 30 in a row) and 30 of an aura. The step by step comparison was not made on a combo.
+- GitHub's macOS kit of 0.3.1 (`52308fb`, run 51994607596), first start and both switches by clicks: 59.6 pictures a second shown with HD on,
+  592 of 596 different from the one before, no sound gap; 49.8 without the option. Same fight: 1,200 steps with balls of energy, state equal
+  at every step, 2,865 voices equal on the same VBlanks, 1,032 effects moved. A save state of 0.3.0 loads (same engine), its HD pack is kept.
 - Still 25 a second: flat effects (0x8007EC44: smoke), trails (0x800A85EC) and stage animations (0x800A8778: lightning).
 
 **Failed at the first run, then repeated:**
@@ -196,4 +199,4 @@ option off, on, and off again, and its thresholds were written before the run. T
 **Still failed:** VSync on, 58.9 to 59.0 new pictures a second in four runs of 10 s, where the test asked for at least 59. The threshold stays.
 Without VSync the same scene gives 59.0.
 
-**Not tested:** a throw (the test's buttons never reached one), 16:9, Windows, Linux.
+**Not tested:** 16:9, Windows, Linux. The list of moves we could read has no throw; the attack at close range is the Meteor Smash (R2 + direction).

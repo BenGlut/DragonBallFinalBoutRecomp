@@ -29,7 +29,7 @@
 
 - A whole tournament, the other three Build-up icons, Build up the Tournament, most options, the hidden characters.
 - The end of the game and its credits, the second memory card, a real controller, long sessions.
-- Throws and 16:9 at 60 pictures a second.
+- 16:9 at 60 pictures a second.
 - Playing on Windows and Linux; saving in a kit (loading was checked with 0.2.0, both with a source build).
 
 ## Next steps
