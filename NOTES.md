@@ -181,7 +181,8 @@ option off, on, and off again, and its thresholds were written before the run. T
 - A ball on film, 27 pictures: before, 11 jumps of 32 to 37 points out of 960 with still pictures between them, then a slow end; now a move
   in all 27, 13 to 18 points until it leaves the screen.
 - On film from power-on, HD on: auras, balls and two Meteor combos at close range, 59.7 new pictures a second for 56 s. No torn fighter
-  and no misplaced effect on one picture a second, 90 pictures of the combos (three times 30 in a row) and 30 of an aura. The step by step comparison was not made on a combo.
+  and no misplaced effect on one picture a second, 90 pictures of the combos (three times 30 in a row) and 30 of an aura. Step by step (public
+  macOS kit, 500 steps through both combos): state equal at every step, 1,058 voices equal on the same VBlanks, 157 effects moved, 0 refused.
 - GitHub's macOS kit of 0.3.1 (`52308fb`, run 51994607596), first start and both switches by clicks: 59.6 pictures a second shown with HD on,
   592 of 596 different from the one before, no sound gap; 49.8 without the option. Same fight: 1,200 steps with balls of energy, state equal
   at every step, 2,865 voices equal on the same VBlanks, 1,032 effects moved. A save state of 0.3.0 loads (same engine), its HD pack is kept.
