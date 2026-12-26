@@ -203,8 +203,9 @@ Each picture becomes four times larger, in two passes. We call it **DualPass HD*
 
 The pack has its own folder, `mods/texture-packs/SLES-03735-dualpass`, beside the game. When a new version makes
 better pictures, your pack is made again, once: press **Cancel**, then **PLAY**, to play now with the one you have; the new one is made at
-the next start, and replaces the old one only when it is complete. A pack that someone else made is never touched: to load it, choose its folder in **HD Texture Packs** and turn that switch on. With both switches on, that pack is
-used. The pack made from your disc is game data: keep it for yourself.
+the next start, and replaces the old one only when it is complete. A pack that someone else made is never touched: to load it,
+choose its folder in **HD Texture Packs** and turn that switch on. With both switches on, that pack is used. The pack made from your
+disc is game data: keep it for yourself.
 
 <details>
 <summary><b>The same with a command</b></summary>

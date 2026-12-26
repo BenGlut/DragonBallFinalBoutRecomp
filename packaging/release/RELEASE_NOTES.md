@@ -4,8 +4,8 @@ For macOS (Apple Silicon), Windows x64 and Linux x64.
 
 ## New in 0.3.2
 
-- **HD textures have smooth edges.** Hills, rocks, trees, names and energy effects kept a stair-stepped edge, one step for each dot of the original.
-- **Your HD pack is made again, once: TO CHECK minutes on an Apple Silicon Mac, with TO CHECK MB of free space.** To play at once with the pack you have, press **Cancel**, then **PLAY**: the new one is made at the next start. The old pack stays until the new one is complete.
+- **An HD pack you already have is made again, once: TO CHECK minutes on an Apple Silicon Mac, with TO CHECK MB of free space.** To play at once with the old one, press **Cancel**, then **PLAY**. It stays until the new one is complete.
+- **HD textures have smooth edges.** Hills, trees, names and energy effects kept one step for each dot of the original.
 
 ## If you have an older version
 
@@ -14,7 +14,7 @@ Unzip 0.3.2 in a new folder, build again, start the game once, quit, then copy f
 - `card1.mcd` and `card2.mcd`, over the new ones. They are in `saves`, or in `build-release/saves` if you changed settings in the setup window.
 - `build-release/mods/texture-packs`, your HD pack, to the same place.
 
-**Save states** of 0.3.1 and 0.3.0 load too. Those of 0.2.0 and older do not: save on the memory card before you update.
+**Save states** of 0.3.0 and 0.3.1 load too; older ones do not: save on the memory card first.
 
 ## What was tested, and where
 
@@ -29,8 +29,8 @@ Tell us how it runs in the [issues](https://github.com/BenGlut/DragonBallFinalBo
 
 ## Known limits
 
-- 60 pictures: needs OpenGL and 4:3; otherwise the fight shows 50. Smoke, trails and lightning still move 25 times a second. The picture comes about 10 ms later than without the option.
-- HD textures need OpenGL, an internal resolution of 4x or more, and about 680 MB. A save state made with HD textures off, or with another HD pack, shows original pictures until the next fight; so does one made with the pack of 0.3.1.
+- 60 pictures: needs OpenGL and 4:3; otherwise the fight shows 50. Smoke, trails and lightning still move 25 times a second.
+- HD textures need OpenGL, an internal resolution of 4x or more, and about 680 MB. A save state made without them, or with the pack of 0.3.1, shows original pictures until the next fight.
 - Not tested: a whole tournament, the ending, the hidden characters, long sessions.
 
 Unofficial fan project. Keep the HD pack and the built game for yourself.
