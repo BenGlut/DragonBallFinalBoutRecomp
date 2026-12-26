@@ -133,9 +133,11 @@ option off, on, and off again, and its thresholds were written before the run:
 
 - Rate, as a player starts it: 59.6 pictures a second, 589 of 596 different from the one before; 49.8 without the option. HD on: 59.6
   and 59.7 on two other fights.
-- Same fight: state equal at every one of 1,200 steps on three stages, 450 steps with two players, with and without pauses, and 374 steps
-  through a K.O., the winner and the fade. The voices of the sound chip get the same values in the same order on the same VBlanks. On
-  one stage only about 700 of the 1,200 steps were at 60 (the fault corrected below); it, and two players, are to be run again on the new engine.
+- Same fight: state equal at every one of 1,200 steps on three stages, 450 steps with random buttons on pad 1
+  against the computer, with and without pauses, and 374 steps through a K.O., the winner and the fade. The voices of the sound chip get the same values in the same order on the same VBlanks. On
+  one stage only about 700 of the 1,200 steps were at 60 (the fault corrected below); it is to be run again on the new engine.
+- The run with random buttons was called "two players" here until 26 December. It was not: the step was 0x44, so the computer held fighter 2.
+  Check that 0x80034F2C is 0x41 before a two-player test. The main menu is one Start after the title screen.
 - Memory that differs after 1,200 steps: drawing lists, screen points and packets. 0x8002C758 only counts drawings.
 - When a picture cannot be placed, the fight shows 50. A first refusal is asked again after 5 steps, a second in a row after 500.
 

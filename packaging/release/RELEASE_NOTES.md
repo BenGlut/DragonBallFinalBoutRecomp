@@ -15,15 +15,15 @@ Unzip 0.3.0 in a new folder, build again, start the game once and quit. Then cop
 - `card1.mcd` and `card2.mcd`, over the new ones. They are in `saves`, or in `build-release/saves` if you changed settings in the setup window.
 - `build-release/mods/texture-packs`, your HD pack, to the same place.
 
-**Save states of earlier versions no longer load. Save on the memory card before you update** (card of 0.2.0: TO CHECK).
+**Save states of earlier versions no longer load. Save on the memory card before you update**. A memory card used with 0.2.0 loads.
 
 ## What was tested, and where
 
 | | macOS | Windows | Linux |
 |---|---|---|---|
-| Kit built, contents checked | TO CHECK | TO CHECK | TO CHECK |
-| 60 pictures in a fight | TO CHECK | TO CHECK | TO CHECK |
-| 60 pictures with HD textures | TO CHECK | TO CHECK | TO CHECK |
+| Kit built, contents checked | Yes | Yes | Yes |
+| 60 pictures in a fight | TO CHECK | **No** | **No** |
+| 60 pictures with HD textures | TO CHECK | **No** | **No** |
 
 Tell us how it runs there in the [issues](https://github.com/BenGlut/DragonBallFinalBoutRecomp/issues).
 
