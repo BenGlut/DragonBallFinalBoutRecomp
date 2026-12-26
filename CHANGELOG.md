@@ -13,7 +13,7 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 ### Known issues
 
 - With 60 pictures, energy effects still move 25 times a second, and the picture comes about 10 ms later than without the option.
-- A save state of an older version may be refused. Memory cards work.
+- Save states of earlier versions no longer load. Save on the memory card before you update.
 
 ## 0.2.0 - 2026-12-25
 
