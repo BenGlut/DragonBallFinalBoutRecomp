@@ -228,6 +228,17 @@ folder and use an unmodified image. The Japanese and American versions are not s
 </details>
 
 <details>
+<summary><b>The build stops with <code>No module named 'tomllib'</code></b></summary>
+
+Your Python is older than 3.11. On macOS, run the line below, then close the game, open a **new** Terminal window and start the
+game again. On Linux, install Python 3.11 or newer from your package manager.
+
+```bash
+brew install python
+```
+</details>
+
+<details>
 <summary><b>The HD textures do not show</b></summary>
 
 Check that **HD Textures (from your disc)** is on in the **Mods** page, that the renderer is OpenGL, and that the pictures are in
