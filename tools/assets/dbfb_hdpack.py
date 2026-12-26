@@ -722,6 +722,7 @@ def main():
     if os.path.isdir(out) and os.listdir(out) and not is_ours(a.out): sys.exit(out + ' holds a pack that this tool did not make: choose another folder, or move it away')
     os.makedirs(a.out, exist_ok=True)
     for d in os.listdir(a.out):                       # left by a run that was cut short
+        if d.startswith('dbfb-hd-') and not os.path.exists(out) and os.path.isdir(os.path.join(a.out, d, 'old')): os.rename(os.path.join(a.out, d, 'old'), out)
         if d.startswith('dbfb-hd-'): shutil.rmtree(os.path.join(a.out, d), ignore_errors=True)
     with tempfile.TemporaryDirectory(prefix='dbfb-hd-', dir=a.out) as tmp, multiprocessing.Pool(a.jobs) as pool:
         passes, why, again = build(a, say, tmp, pool)

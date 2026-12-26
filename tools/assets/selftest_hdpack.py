@@ -91,6 +91,14 @@ def moves(t, source, out, name):
     assert len(kept) == 1, "the player's pictures were not kept aside"
     with open(os.path.join(changed, kept[0], name), 'rb') as f: assert f.read().endswith(b'mine')
 
+def cut_short(source, out, name):
+    """a run killed while it swaps the two packs leaves the old one aside, beside the half made new one: the next run puts it back first,
+    so that the player has a pack even when that run fails too"""
+    images = os.path.join(out, hd.IMAGES); left = os.path.join(out, 'dbfb-hd-test'); os.makedirs(os.path.join(left, 'new')); before = open(os.path.join(images, name), 'rb').read()
+    os.rename(images, os.path.join(left, 'old'))
+    run = subprocess.run([sys.executable, os.path.join(here, 'dbfb_hdpack.py'), source + '.none', '--out', out, '--jobs', '1'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    assert run.returncode and not os.path.exists(left) and open(os.path.join(images, name), 'rb').read() == before, 'the old pack is lost'
+
 def background():
     """tiles that touch only in the picture are two drawings; tiles that also touch on the screen are one"""
     d = bytearray(0x2000); d[0:2] = b'\x23\0'; d[0x1000] = 0x22; d[4:8] = bytes((3, 1, 16, 16))   # a 3 x 1 map of 16 x 16 tiles
@@ -162,7 +170,7 @@ def main():
         with open(os.path.join(out, hd.IMAGES, '%08x-index.png' % zlib.crc32(img)), 'rb') as f: b = f.read(24)
         assert struct.unpack('>II', b[16:24]) == (64, 64), 'the picture is not 4 times larger'
         assert hd.is_ours(out), 'Hashes.ini is missing or not marked'
-        if '--ai' not in sys.argv: moves(t, os.path.join(t, 'made-up.bin'), out, '%08x-index.png' % zlib.crc32(img)); launcher(os.path.join(t, 'made-up.bin'), os.path.join(t, 'launcher-pack'), '%08x-index.png' % zlib.crc32(img))
+        if '--ai' not in sys.argv: moves(t, os.path.join(t, 'made-up.bin'), out, '%08x-index.png' % zlib.crc32(img)); launcher(os.path.join(t, 'made-up.bin'), os.path.join(t, 'launcher-pack'), '%08x-index.png' % zlib.crc32(img)); cut_short(os.path.join(t, 'made-up.bin'), out, '%08x-index.png' % zlib.crc32(img))
         with open(os.path.join(out, 'status.txt')) as f: status = f.read().strip()
         print(status)
         if '--ai' in sys.argv: assert 'pass 2 (AI)' in status or 'Real-ESRGAN failed' in status, 'Real-ESRGAN was not downloaded'

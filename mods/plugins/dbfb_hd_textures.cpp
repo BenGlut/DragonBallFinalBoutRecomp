@@ -16,6 +16,7 @@
  * calls used here are documented as safe from any thread. */
 #include <SDL3/SDL.h>
 
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -169,15 +170,12 @@ bool run_tool(SDL_Process* process, const ModPrepareProgress& progress, std::str
     }
 }
 
-bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&, std::string& reason) {
-    const fs::path pack = pack_folder(context);
-    /* The hidden "ai" input exists only while the option is on (see the manifest). */
-    const bool want_ai = context.inputs.count("ai") != 0;
-    if (up_to_date(read_pack(pack), want_ai)) return true;
-    if (!context.progress) { /* netplay, or no launcher: never hold the start without a progress view */
-        std::fprintf(stderr, "dbfb.hd-textures: the pack is not ready; start once from the launcher to make it\n");
-        return true;
-    }
+/* The player stopped the update of a pack: play with the old one until the
+ * program ends. The tool replaces a pack only when the new one is complete. */
+std::atomic<bool> later{false};
+
+bool make(const ModPrepareContext& context, const fs::path& pack, bool want_ai, const ModPrepareProgress& progress,
+          std::string& reason) {
     const fs::path tool = find_tool(context.application_dir);
     if (tool.empty()) {
         reason = "tools/assets/dbfb_hdpack.py is missing. Turn HD Textures off to play without it.";
@@ -192,13 +190,40 @@ bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&,
         reason = "Python 3 was not found. Install it, or turn HD Textures off to play without it.";
         return false;
     }
-    const bool ok = run_tool(process, context.progress, reason);
+    const bool ok = run_tool(process, progress, reason);
     SDL_DestroyProcess(process);
     return ok;
 }
 
+bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&, std::string& reason) {
+    const fs::path pack = pack_folder(context);
+    /* The hidden "ai" input exists only while the option is on (see the manifest). */
+    const bool want_ai = context.inputs.count("ai") != 0;
+    const Pack old = read_pack(pack);
+    if (up_to_date(old, want_ai) || (old.present && later)) return true;
+    if (!context.progress) { /* netplay, or no launcher: never hold the start without a progress view */
+        std::fprintf(stderr, "dbfb.hd-textures: the pack is not ready; start once from the launcher to make it\n");
+        return true;
+    }
+    if (!old.present) return make(context, pack, want_ai, context.progress, reason);
+    bool canceled = false;
+    const auto progress = [&](float fraction, const std::string& text) {
+        if (!context.progress(fraction, "Better HD pack (Cancel: later). " + text)) canceled = true;
+        return !canceled;
+    };
+    if (make(context, pack, want_ai, progress, reason)) return true;
+    later = true;
+    if (!canceled) {
+        std::fprintf(stderr, "dbfb.hd-textures: %s; the pack that is there is used\n", reason.c_str());
+        return true;
+    }
+    reason = "Your HD pack is still there: press Play to use it now. The better one is made at the next start.";
+    return false;
+}
+
 bool cached(const ModPrepareContext& context, std::map<std::string, fs::path>&, std::string& reason) {
-    if (up_to_date(read_pack(pack_folder(context)), context.inputs.count("ai") != 0)) return true;
+    const Pack pack = read_pack(pack_folder(context));
+    if (up_to_date(pack, context.inputs.count("ai") != 0) || (pack.present && later)) return true;
     reason = "the HD pack is not ready";
     return false;
 }
