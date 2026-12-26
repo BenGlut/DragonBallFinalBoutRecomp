@@ -5,7 +5,7 @@ For macOS (Apple Silicon), Windows x64 and Linux x64.
 ## New in 0.3.2
 
 - **An HD pack you already have is made again, once: TO CHECK minutes on an Apple Silicon Mac, with TO CHECK MB of free space.** To play at once with the old one, press **Cancel**, then **PLAY**. It stays until the new one is complete.
-- **HD textures have smooth edges.** Hills, trees, names and energy effects kept one step for each dot of the original.
+- **HD textures have smooth edges.** Hills, rocks and energy effects kept one step for each dot of the original.
 
 ## If you have an older version
 

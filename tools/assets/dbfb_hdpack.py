@@ -262,6 +262,12 @@ def block(key):
     """the 4 x 4 pixels of the middle texel of 5 x 5 (25 bits, 1 = drawn): the outline as a smooth line. None: a line or a gap of one texel is near,
     which this would wipe out"""
     on = lambda x, y: key >> (y * 5 + x) & 1
+    # a corner of two straight sides stays square: on a sheet it is where the box of another drawing ends, and one dot over it would show beside this one
+    v = on(2, 2)
+    for i in (-1, 1):
+        for j in (-1, 1):
+            if all(on(2 + i * m, 2 + j * n) == v for m in (0, 1, 2) for n in (0, 1, 2)) and \
+               all(on(2 - i, 2 + j * n) != v for n in (-1, 0, 1, 2)) and all(on(2 + i * m, 2 - j) != v for m in (0, 1, 2)): return [bytes((v,)) * 4] * 4
     for y in (1, 2, 3):
         for x in (1, 2, 3):
             v = on(x, y)

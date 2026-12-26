@@ -6,8 +6,8 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 
 ### Fixed
 
-- HD textures: hills, rocks, trees, names and energy effects have a smooth edge. In 0.3.1 and before, the edge kept one step for each dot of
-  the original while the inside was HD.
+- HD textures: hills, rocks and energy effects have a smooth edge. In 0.3.1 and before, the edge kept one step for each dot of the original
+  while the inside was HD.
 
 ### Changed
 
@@ -17,6 +17,8 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 ### Known issues
 
 - With 60 pictures, smoke, trails and lightning still move 25 times a second.
+- HD textures: the dark edge of the names and of the word "Meteor" keeps its steps. It lies between an opaque and a see-through part, which
+  the engine reads from the original dot.
 
 ## 0.3.1 (2026-12-26)
 
