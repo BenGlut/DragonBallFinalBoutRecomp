@@ -98,6 +98,7 @@
  },
  "left_out": [
   "films (.STR): moving pictures, not textures",
-  "Bandai logo at the start: for some pictures the game also draws a black area behind it, read from what a film left in video memory; it is not a picture of the disc"
+  "Bandai logo at the start: for some pictures the game also draws a black area behind it, read from what a film left in video memory; it is not a picture of the disc",
+  "not counted: the ending, because these runs do not play that far"
  ]
 }
