@@ -43,7 +43,7 @@ using namespace PSXRecompV4;
 namespace {
 
 constexpr const char* kTool = "dbfb_hdpack.py";
-constexpr int kToolVersion = 4; /* VERSION in dbfb_hdpack.py */
+constexpr int kToolVersion = 5; /* VERSION in dbfb_hdpack.py */
 
 struct Pack {
     bool present = false, ours = false, ai_failed = false;

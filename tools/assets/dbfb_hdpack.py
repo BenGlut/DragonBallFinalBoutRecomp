@@ -19,10 +19,10 @@ Files read by psxrecomp: Hashes.ini + dbfb-texture-replacements/TTTTTTTT-*.png, 
   T-index.png   red = palette index: one picture follows every palette. Pass 1 only.
   T-PPPPPPPP.png  colours, for one palette (P = CRC-32 of the palette). It wins over T-index.
 """
-import sys, os, re, json, struct, zlib, argparse, hashlib, multiprocessing, operator, platform, shutil, subprocess, tempfile, threading, time, zipfile
+import sys, os, re, json, math, struct, zlib, argparse, hashlib, multiprocessing, operator, platform, shutil, subprocess, tempfile, threading, time, zipfile
 PAD = 8          # border repeated around a picture for the AI stage, cut off afterwards
 MODEL = 'realesr-animevideov3'
-VERSION = 4      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 5      # raise it when the pictures change: the launcher then makes the pack again
 IMAGES = 'dbfb-texture-replacements'
 AI_URL = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/'
 AI_ZIP = {       # size, SHA-256
@@ -255,17 +255,114 @@ def nearness(colour, tol=3.0):
         return m
     return near
 
+SOFT = .8                                             # how far the outline is smoothed, in texels (sigma)
+_soft = [[math.exp(-((n - (k * .25 - .375)) / SOFT) ** 2 / 2) for n in (-2, -1, 0, 1, 2)] for k in range(4)]
+_blocks = {}
+def block(key):
+    """the 4 x 4 pixels of the middle texel of 5 x 5 (25 bits, 1 = drawn): the outline as a smooth line. None: a line or a gap of one texel is near,
+    which this would wipe out"""
+    on = lambda x, y: key >> (y * 5 + x) & 1
+    for y in (1, 2, 3):
+        for x in (1, 2, 3):
+            v = on(x, y)
+            if on(x - 1, y) != v != on(x + 1, y) or on(x, y - 1) != v != on(x, y + 1): return None
+    out = []
+    for wy in _soft:
+        row = [sum(wy[y] * on(x, y) for y in range(5)) for x in range(5)]
+        out.append(bytes(2 * sum(a * b for a, b in zip(wx, row)) > sum(wx) * sum(wy) for wx in _soft))
+    return out
+def smooth(solid, big, w, h):
+    """Scale2x only rounds corners: a line that is nearly upright keeps one step for each texel. Lay a smooth outline over it, in place"""
+    g = [[solid[min(max(y, 0), h - 1) * w + min(max(x, 0), w - 1)] for x in range(-2, w + 2)] for y in range(-2, h + 2)]
+    bits = [[sum(r[x + i] << i for i in range(5)) for x in range(w)] for r in g]; full = (1 << 25) - 1
+    for y in range(h):
+        five = bits[y:y + 5]
+        for x in range(w):
+            key = five[0][x] | five[1][x] << 5 | five[2][x] << 10 | five[3][x] << 15 | five[4][x] << 20
+            if key == 0 or key == full: continue
+            if key not in _blocks: _blocks[key] = block(key)
+            b = _blocks[key]
+            if b:
+                for r in range(4): at = (y * 4 + r) * w * 4 + x * 4; big[at:at + 4] = b[r]
+
+def outline(col, w, h):
+    """one byte for each pixel at x4: 0 empty, 1 drawn, 2 drawn over an empty texel beside a see-through colour (bit 15). The framework reads that
+    bit from the original texel; an empty one has none, so the picture says it there with a transparency of 127."""
+    eq = lambda m, n: m == n; solid = [c != 0 for c in col]
+    if all(solid): return None
+    big = bytearray(scale2x(scale2x(solid, w, h, eq), w * 2, h * 2, eq))
+    smooth(solid, big, w, h)
+    if any(c & 0x8000 for c in col):
+        for i, c in enumerate(col):
+            x, y = i % w, i // w
+            if c or not any(col[r * w + q] & 0x8000 for r in range(max(y - 1, 0), min(y + 2, h)) for q in range(max(x - 1, 0), min(x + 2, w))): continue
+            for r in range(y * 4, y * 4 + 4): at = r * w * 4 + x * 4; big[at:at + 4] = big[at:at + 4].replace(b'\1', b'\2')
+    return big
+
+def spread(col, outside, w, h):
+    """texels that belong to another drawing do as their nearest neighbour inside this one, so that no outline is drawn between the two"""
+    todo = set(outside)
+    for _ in range(4):
+        new = {}
+        for i in todo:
+            for j, ok in ((i - 1, i % w), (i + 1, i % w < w - 1), (i - w, i >= w), (i + w, i < w * (h - 1))):
+                if ok and j not in todo: new[i] = col[j]; break
+        for i, c in new.items(): col[i] = c
+        todo -= new.keys()
+    return col
+
+_drawn = {}; FULL = [bytearray(b'\1' * 4)] * 4
+def outline_of(col, w, h, cells=None):
+    """outline() of an area, of which only some cells count: (x, y) from its corner. Palettes with the same holes share it"""
+    col = [1 | c & 0x8000 if c else 0 for c in col]
+    if cells is not None: spread(col, [i for i in range(w * h) if (i % w >> 4, i // w >> 4) not in cells], w, h)
+    key = w, struct.pack('<%dH' % len(col), *col)
+    if key not in _drawn:
+        if len(_drawn) > 40: _drawn.clear()
+        _drawn[key] = outline(col, w, h)
+    return _drawn[key]
+
+def index_outline(job, px, low, w, h, used):
+    """the same for a picture of palette indices, in place: a texel is empty when all the palettes of its place say so. Returns what is drawn, 255 or 0"""
+    alpha = bytearray(b'\xff') * (w * h * 16); zones = {}
+    if job['cells']:
+        for c, pals in used.items(): zones.setdefault((frozenset(pals), job['part'].get(c)), set()).add(c)
+    else: zones[frozenset(job['pals']), None] = None
+    for (pals, _), cells in zones.items():
+        empty = [all(p[v] == 0 for p in pals) for v in range(16 << job['mode'] * 4)]; x0 = y0 = 0; bw, bh = w, h
+        if cells:
+            x0, y0 = min(x for x, _ in cells) * 16, min(y for _, y in cells) * 16
+            bw, bh = min(max(x for x, _ in cells) * 16 + 16, w) - x0, min(max(y for _, y in cells) * 16 + 16, h) - y0
+        own = cells and {(x - x0 // 16, y - y0 // 16) for x, y in cells}
+        big = outline_of([not empty[v] for y in range(y0, y0 + bh) for v in low[y * w + x0:y * w + x0 + bw]], bw, bh, own)
+        if not big: continue
+        for y in range(bh):
+            for x in range(bw):
+                if own and (x >> 4, y >> 4) not in own: continue
+                at = (y0 + y) * w + x0 + x; void = empty[low[at]]; k = y * bw * 16 + x * 4; b = [big[i:i + 4] for i in range(k, k + bw * 16, bw * 4)]; near = None
+                if not void and b == FULL: continue
+                for r in range(4):
+                    for q in range(4):
+                        i = ((y0 + y) * 4 + r) * w * 4 + (x0 + x) * 4 + q
+                        if not b[r][q]: alpha[i] = 0
+                        elif empty[px[i]]:                       # drawn over an empty place: the index of the nearest texel that is drawn
+                            if near is None:
+                                near = [(u, v, low[(y0 + v) * w + x0 + u]) for v in range(max(y - 2, 0), min(y + 3, bh)) for u in range(max(x - 2, 0), min(x + 3, bw)) if not own or (u >> 4, v >> 4) in own]
+                                near = [n for n in near if not empty[n[2]]]
+                            if near: px[i] = min(near, key=lambda n: (n[0] - x + .375 - q / 4) ** 2 + (n[1] - y + .375 - r / 4) ** 2)[2]
+    return alpha
+
 def pass1(job):
-    """pass 1 alone, x4: palette indices, or colours for a 16 bit picture"""
+    """pass 1 alone, x4: palette indices, or colours for a 16 bit picture. -> (width, height, values, 255 or 0: drawn or not, None for 16 bit)"""
     w, h, px = unpack(job); pal = job['pals'][0] if job['pals'] else None
     near = nearness((lambda v: v) if pal is None else (lambda v: pal[v]))
-    zone = None
+    zone = None; low = px; used = {}
     if job['cells']:                                             # parts of the picture with different palettes are different drawings, tiles too
-        used = {}
         for p, cells in job['cells'].items():
             for c in cells: used.setdefault(c, set()).add(p)
         zone = lambda x, y: (used.get((x, y)), job['part'].get((x, y)))
-    return w, h, scale2x(scale2x(px, w, h, near, zone), w * 2, h * 2, near, zone, 32)
+    px = scale2x(scale2x(px, w, h, near, zone), w * 2, h * 2, near, zone, 32)
+    return w, h, px, index_outline(job, px, low, w, h, used) if job['pals'] else None
 
 def kept_empty(col, w, h):
     """the empty texels beside a see-through colour (bit 15). The rounded outline may grow over an empty texel, but not over these: the
@@ -283,11 +380,11 @@ def clear(plane, w, texels, n=1):
     return drawn
 
 def make_plain(a):
-    job, out = a; w, h, px = pass1(job)
+    job, out = a; w, h, px, alpha = pass1(job)
     if not job['pals']: clear(px, w, kept_empty(unpack(job)[2], w, h))       # with a palette the game reads bit 15 from the enlarged picture
-    # opaque index pixels everywhere: the live palette decides what is transparent (colour 0x0000)
+    # an index picture is opaque but for the outline: the live palette decides what else is transparent (colour 0x0000)
     tab = {v: (bytes((v, 0, 0, 255)) if job['pals'] else c16(v)) for v in set(px)}
-    png(os.path.join(out, '%08x-%s.png' % (job['crc'], 'index' if job['pals'] else '00000000')), w * 4, h * 4, b''.join([tab[v] for v in px]))
+    png(os.path.join(out, '%08x-%s.png' % (job['crc'], 'index' if job['pals'] else '00000000')), w * 4, h * 4, b''.join([tab[v] for v in px] if alpha is None else [tab[v] if d else bytes(4) for v, d in zip(px, alpha)]))
 
 # ---- pass 2
 def read_png(path):
@@ -361,24 +458,37 @@ def keep_colour(b, stride, at, w, h, want, own):
                     t = SHIFT[min(max(d, -64), 64) + 64]; m = b[k]
                     for i in range(at + y * stride + x, at + (y + n) * stride + x, stride): m[i:i + cw] = m[i:i + cw].translate(t)
 
-def model_input(job, pal, box, cells, px):
-    """an area as the model gets it: (its colours, pass 1 at x2 with a border: width, height, 15 bit colours), or None for an empty area"""
+def area_colours(job, pal, box, cells, px):
+    """the 15 bit colours of an area, 0 in the cells that are not its own; None: nothing is drawn there"""
     x0, y0, w, h = box; W0 = job['w'] * (4 >> job['mode']); col = [px[y * W0 + x] for y in range(y0, y0 + h) for x in range(x0, x0 + w)]
     if pal is not None: col = [pal[v] for v in col]
     if cells: col = [c if ((x0 + i % w) >> 4, (y0 + i // w) >> 4) in cells else 0 for i, c in enumerate(col)]
-    if not any(col): return None
+    return col if any(col) else None
+
+def model_input(job, pal, box, cells, px):
+    """an area as the model gets it: (its colours, pass 1 at x2 with a border: width, height, 15 bit colours), or None for an empty area"""
+    _, _, w, h = box; col = area_colours(job, pal, box, cells, px)
+    if not col: return None
     col = fill(col, w, h); W, H = w + 2 * PAD, h + 2 * PAD; xs = [min(max(x, 0), w - 1) for x in range(-PAD, w + PAD)]
     big = [col[min(max(y, 0), h - 1) * w + x] for y in range(-PAD, h + PAD) for x in xs]
     return col, W * 2, H * 2, scale2x(big, W, H, nearness(lambda v: v))
 
-def scene_input(job, s, px):
-    """the same for a whole background. It goes round: its left border continues on the right"""
+def scene_colours(job, s, px):
     w, h, cw = s['w'], s['h'], s['cw']; W0 = job['w'] * 4; col = [0] * (w * h)
     for (x, y), (u, v, pal) in s['at'].items():
         for r in range(s['ch']): col[(y + r) * w + x:(y + r) * w + x + cw] = [pal[c] for c in px[(v + r) * W0 + u:(v + r) * W0 + u + cw]]
-    col = fill(col, w, h); W, H = w + 2 * PAD, h + 2 * PAD; big = []
+    return col
+
+def scene_input(job, s, px):
+    """the same for a whole background. It goes round: its left border continues on the right"""
+    w, h = s['w'], s['h']; col = fill(scene_colours(job, s, px), w, h); W, H = w + 2 * PAD, h + 2 * PAD; big = []
     for y in range(-PAD, h + PAD): r = min(max(y, 0), h - 1) * w; r = col[r:r + w]; big += r[-PAD:] + r + r[:PAD]
     return col, W * 2, H * 2, scale2x(big, W, H, nearness(lambda v: v))
+
+def scene_outline(job, s, px):
+    """outline() of a whole background, which goes round"""
+    w, h = s['w'], s['h']; col = scene_colours(job, s, px); big = outline_of([c for y in range(h) for c in col[(y + 1) * w - 4:(y + 1) * w] + col[y * w:(y + 1) * w] + col[y * w:y * w + 4]], w + 8, h)
+    return big and bytearray(b''.join(big[y * (w + 8) * 4 + 16:y * (w + 8) * 4 + 16 + w * 4] for y in range(h * 4)))
 
 def scene_name(job, i): return '%08x-scene-%d.png' % (job['crc'], i)
 
@@ -439,33 +549,38 @@ def from_model(src, dst, name, w, h, rows, own):
     with open(os.path.join(src + '-colours', name[:-4])) as f: want = {tuple(k): v for k, v in json.load(f)}
     b = [bytearray(p) for p in b]; keep_colour(b, W, o * W + o, w * 4, h * 4, want, own); return b, W
 
+ALPHA = bytes((0, 255, 127)) + bytes(253)      # see outline()
 def ai_after(a):
-    """one picture for each palette: pass 1 everywhere, pass 2 in the areas and tiles this palette is used in, sharp transparency. An
+    """one picture for each palette: pass 1 everywhere, pass 2 in the areas and tiles this palette is used in, with their outline. An
     area or a background that came back damaged keeps pass 1. Returns the number of damaged ones"""
-    job, src, dst, out = a; todo = {}; bad = 0                   # todo: palette -> [(planes, their width, [(from x, y, to x, y, w, h)] in texels)]
+    job, src, dst, out = a; todo = {}; bad = 0; low = unpack(job)[2]      # todo: palette -> [(planes, their width, outline, [(from x, y, to x, y, w, h)] in texels)]
     for pal, (x0, y0, bw, bh), cells in areas(job):
         name = area_name(job, pal, (x0, y0, bw, bh), cells)
         if not os.path.exists(os.path.join(dst, name)): continue
-        rows = shown((x0, y0, bw, bh), cells); got = from_model(src, dst, name, bw, bh, rows, cells and {(x - x0 // 16, y - y0 // 16) for x, y in cells})
-        if got: todo.setdefault(pal, []).append((*got, [(x, y, x0 + x, y0 + y, w, h) for x, y, w, h in rows]))
+        own = cells and {(x - x0 // 16, y - y0 // 16) for x, y in cells}; rows = shown((x0, y0, bw, bh), cells); got = from_model(src, dst, name, bw, bh, rows, own)
+        if got: todo.setdefault(pal, []).append((*got, outline_of(area_colours(job, pal, (x0, y0, bw, bh), cells, low), bw, bh, own), [(x, y, x0 + x, y0 + y, w, h) for x, y, w, h in rows]))
         else: bad += 1
     for i, s in enumerate(job.get('scenes', ())):
         if not os.path.exists(os.path.join(dst, scene_name(job, i))): continue
         got = from_model(src, dst, scene_name(job, i), s['w'], s['h'], [(x, y, s['cw'], s['ch']) for x, y in s['put']], None)
         if not got: bad += 1; continue
-        for x, y in s['put']: u, v, pal = s['at'][x, y]; todo.setdefault(pal, []).append((*got, [(x, y, u, v, s['cw'], s['ch'])]))
+        edge = scene_outline(job, s, low)
+        for x, y in s['put']: u, v, pal = s['at'][x, y]; todo.setdefault(pal, []).append((*got, edge, [(x, y, u, v, s['cw'], s['ch'])]))
     if not todo: return bad
-    w, h, px = pass1(job); S = w * 4; low = unpack(job)[2]; o = PAD * 4
+    w, h, px, alpha = pass1(job); S = w * 4; o = PAD * 4
     for pal, parts in todo.items():
         look = c16 if pal is None else (lambda v: c16(pal[v])); tab = {v: look(v) for v in set(px)}
         if pal is None: q = b''.join([tab[v] for v in px]); ch = [bytearray(q[k::4]) for k in range(4)]
         else: raw = bytes(px); ch = [bytearray(raw.translate(bytes([tab[v][k] if v in tab else 0 for v in range(256)]))) for k in range(4)]
-        clear(ch[3], w, kept_empty(low if pal is None else [pal[v] for v in low], w, h)); solid = int.from_bytes(ch[3], 'little')
-        for b, W, rows in parts:
+        if alpha: ch[3] = bytearray((int.from_bytes(ch[3], 'little') & int.from_bytes(alpha, 'little')).to_bytes(len(alpha), 'little'))
+        clear(ch[3], w, kept_empty(low if pal is None else [pal[v] for v in low], w, h))
+        for b, W, edge, rows in parts:
             for x, y, tx, ty, cw, chh in rows:
                 for r in range(chh * 4):
                     s = (y * 4 + r + o) * W + o + x * 4; t = (ty * 4 + r) * S + tx * 4
                     for k in range(3): ch[k][t:t + cw * 4] = b[k][s:s + cw * 4]
+                    s = ((y * 4 + r) * (W - 2 * o) + x * 4); ch[3][t:t + cw * 4] = edge[s:s + cw * 4].translate(ALPHA) if edge else b'\xff' * (cw * 4)
+        solid = int.from_bytes(ch[3].translate(bytes(1) + b'\xff' * 255), 'little')
         rgba = bytearray(S * h * 16); rgba[3::4] = ch[3]
         for k in range(3): rgba[k::4] = (int.from_bytes(ch[k], 'little') & solid).to_bytes(len(ch[k]), 'little')
         png(os.path.join(out, '%08x-%08x.png' % (job['crc'], pal_crc(pal))), S, h * 4, bytes(rgba))
@@ -562,57 +677,9 @@ def untouched(folder):
         return is_ours(folder) and all(re.fullmatch(r'[0-9a-f]{8}-([0-9a-f]{8}|index)\.png', e.name) and e.stat().st_mtime <= t for e in os.scandir(os.path.join(folder, IMAGES)))
     except OSError: return False
 
-def write_ini(folder, passes, failed, version=VERSION):
+def write_ini(folder, passes, failed):
     with open(os.path.join(folder, 'Hashes.ini'), 'w') as f:
-        f.write('; Dragon Ball - Final Bout HD textures, made by dbfb_hdpack.py from your own disc\n; version=%d passes=%d%s\n' % (version, passes, ' ai=failed' if failed else ''))
-
-def check_old(a):
-    """compares the pass 2 pictures of one job in a finished pack with their source: (their names, worst() or None: not as expected).
-    A picture that needs the outline of version 3 is written into fixed"""
-    job, folder, fixed = a; w, h, px = unpack(job); names = {}; most = 0
-    for pal, box, cells in areas(job):
-        got = model_input(job, pal, box, cells, px)
-        if not got: continue
-        name = '%08x-%08x.png' % (job['crc'], pal_crc(pal))
-        if name not in names:
-            try: W, H, c, b = read_png(os.path.join(folder, name))
-            except (OSError, ValueError, zlib.error, struct.error): return [name], None
-            if (W, H, c) != (w * 4, h * 4, 4): return [name], None
-            b = bytearray(b)
-            if clear(b, w, kept_empty(px if pal is None else [pal[v] for v in px], w, h), 4): png(os.path.join(fixed, name), W, H, bytes(b))
-            names[name] = [b[k::4] for k in range(3)], b[3::4].translate(bytes([0]) + bytes([1]) * 255)
-        b, seen = names[name]; _, sw, _, big = got; tab = {v: c16(v) for v in set(big)}; x0, y0 = box[:2]
-        most = max(most, worst(b, w * 4, (y0 * w * 4 + x0) * 4, [bytes([tab[v][k] for v in big]) for k in range(3)], sw, shown(box, cells), seen))
-    return list(names), most
-
-def upgrade(a, say, tmp, pool):
-    """version 4 makes the pictures of version 3 (0.2.0), except the backgrounds; version 1 (0.1.0) has also another outline round
-    see-through colours, and does not refuse damaged pictures. When such a pack is unchanged and good, correct only that and move it to its
-    new folder. Version 2 was only in trial kits. Returns (passes, note, False), or None when the pack must be made again."""
-    old = next((f for f in (a.out, a.moved_from) if f and info(f)[0] in (1, 2, 3) and untouched(f)), None)
-    if not old or (old != a.out and os.path.exists(os.path.join(a.out, IMAGES))): return None
-    version, passes, failed = info(old); why = None; again = False
-    if a.ai and passes < 2 and not failed: return None
-    say(.05, 'Reading the disc', True); images = os.path.join(old, IMAGES); jobs = collect(a.source)
-    want = {'%08x-%s.png' % (j['crc'], 'index' if j['pals'] else '00000000') for j in jobs}
-    skies = [j for j in jobs if j['scenes']] if passes == 2 else []; again_made = tuple('%08x-' % j['crc'] for j in skies)
-    fixed = os.path.join(tmp, 'fixed'); os.makedirs(fixed)
-    if passes == 2:
-        rest = [j for j in jobs if not j['scenes']]
-        for names, most in say.pool(pool.imap_unordered(check_old, [(j, images, fixed) for j in rest]), len(rest), .1, .4, 'Checking the pack'):
-            if most is None or most > 1: return None
-            want.update(names)
-    if {n for n in want if not n.startswith(again_made)} != {n for n in os.listdir(images) if not n.startswith(again_made)}: return None
-    if skies and a.ai:
-        exe, why, again = ai_tool(a, say)
-        if exe: _, why, again = pass2(exe, skies, fixed, say, tmp, pool, .4)
-        if why: why = 'The backgrounds keep the grid of the older pack: ' + why
-    say(.97, 'Installing the pack', True)
-    if old != a.out: os.rename(images, os.path.join(a.out, IMAGES)); images = os.path.join(a.out, IMAGES)
-    for n in os.listdir(fixed): os.replace(os.path.join(fixed, n), os.path.join(images, n))
-    for j in jobs:
-        if passes < 2 and not j['pals']: make_plain((j, images))
-    write_ini(a.out, passes, failed, version if again else VERSION); return passes, why, False
+        f.write('; Dragon Ball - Final Bout HD textures, made by dbfb_hdpack.py from your own disc\n; version=%d passes=%d%s\n' % (VERSION, passes, ' ai=failed' if failed else ''))
 
 def ai_tool(a, say):
     """(Real-ESRGAN or None, why not, worth another try)"""
@@ -638,7 +705,7 @@ def pass2(exe, jobs, new, say, tmp, pool, start):
 def build(a, say, tmp, pool):
     """make the pictures in tmp/new; returns (number of passes, why pass 2 is missing or not complete, or None, worth another try)"""
     new = os.path.join(tmp, 'new'); os.makedirs(new); exe, why, again = ai_tool(a, say) if a.ai else (None, None, False)
-    if why and a.keep_if_no_ai and is_ours(a.out): return 0, why, again      # a pass 1 pack is already there
+    if why and a.keep_if_no_ai and is_ours(a.out) and (again or info(a.out)[0] == VERSION): return 0, why, again   # keep the pack that is there
     end = .35 if exe else 1; say(.1, 'Reading the disc', True)
     jobs = collect(a.source); n = len(jobs)
     if not n: sys.exit('no texture found: is it Dragon Ball - Final Bout (Europe)?')
@@ -657,10 +724,10 @@ def main():
     for d in os.listdir(a.out):                       # left by a run that was cut short
         if d.startswith('dbfb-hd-'): shutil.rmtree(os.path.join(a.out, d), ignore_errors=True)
     with tempfile.TemporaryDirectory(prefix='dbfb-hd-', dir=a.out) as tmp, multiprocessing.Pool(a.jobs) as pool:
-        kept = upgrade(a, say, tmp, pool); passes, why, again = kept or build(a, say, tmp, pool)
+        passes, why, again = build(a, say, tmp, pool)
         if why: why = ('Pass 2 left out: ' if passes < 2 else '') + ' '.join(why.split())
         if why and not a.launcher: print(why, file=sys.stderr)
-        if passes and not kept:
+        if passes:
             say(.99, 'Installing the pack', True); new = os.path.join(tmp, 'new')
             if os.path.isdir(out):                    # pictures that the player changed are kept aside
                 os.rename(out, os.path.join(tmp, 'old') if untouched(a.out) else os.path.join(a.out, 'your-pictures-%d' % time.time()))
