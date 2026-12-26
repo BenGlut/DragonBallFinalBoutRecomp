@@ -6,15 +6,48 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/BenGlut/DragonBallFinalBoutRecomp/releases/latest"><img src="https://img.shields.io/github/v/release/BenGlut/DragonBallFinalBoutRecomp?label=download&style=for-the-badge&color=2f6fd6" alt="Download the latest release"></a>
-  <a href="https://github.com/BenGlut/DragonBallFinalBoutRecomp/releases"><img src="https://img.shields.io/github/downloads/BenGlut/DragonBallFinalBoutRecomp/total?style=for-the-badge&color=555" alt="Downloads"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/final-bout/"><img src="docs/readme/site.svg" width="460" alt="Visit the game page: videos, features and install guide"></a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/fights.gif" alt="Four fights: Pan against Boo, Trunks against Gohan, young Goku against Cell, Vegeta against Piccolo" width="480">
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/final-bout/install/macos/"><img src="docs/readme/macos.svg" height="44" alt="Install on macOS"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/final-bout/install/windows/"><img src="docs/readme/windows.svg" height="44" alt="Install on Windows"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/final-bout/install/linux/"><img src="docs/readme/linux.svg" height="44" alt="Install on Linux"></a>
+  <a href="https://discord.gg/Ad9BwSzctP"><img src="docs/readme/discord.svg" height="44" alt="Join the Discord"></a>
 </p>
 
-<p align="center"><sub>Four fights, played by the computer on both sides. Captured from this port at 1280x960, with the HD textures.</sub></p>
+<p align="center">
+  <a href="https://github.com/BenGlut/DragonBallFinalBoutRecomp/releases/latest"><img src="https://img.shields.io/github/v/release/BenGlut/DragonBallFinalBoutRecomp?label=version&color=e8842b" alt="Latest version"></a>
+  <a href="https://github.com/BenGlut/DragonBallFinalBoutRecomp/releases"><img src="https://img.shields.io/github/downloads/BenGlut/DragonBallFinalBoutRecomp/total?color=555" alt="Downloads"></a>
+</p>
+
+<p align="center">
+  <img src="docs/readme/hero.webp" alt="Pan fights Boo. A line moves across the picture: original textures on its left, DualPass HD textures on its right" width="760">
+</p>
+
+<p align="center"><sub>Recorded from this port. Left of the line: the original textures. Right: <b>DualPass HD</b>, made from your own disc.</sub></p>
+
+<div align="center">
+
+| <img src="docs/readme/hd.svg" width="36" height="36" alt=""> | <img src="docs/readme/resolution.svg" width="36" height="36" alt=""> | <img src="docs/readme/speed.svg" width="36" height="36" alt=""> | <img src="docs/readme/players.svg" width="36" height="36" alt=""> | <img src="docs/readme/start.svg" width="36" height="36" alt=""> |
+|:---:|:---:|:---:|:---:|:---:|
+| **HD textures** | **High resolution** | **Original speed** | **2 players** | **No BIOS to find** |
+
+</div>
+
+<p align="center">
+  The guide in your language:
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/final-bout/">English</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/fr/games/final-bout/">Français</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/de/games/final-bout/">Deutsch</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/es/games/final-bout/">Español</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/it/games/final-bout/">Italiano</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/pt/games/final-bout/">Português</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/pl/games/final-bout/">Polski</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ru/games/final-bout/">Русский</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/zh/games/final-bout/">中文</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ja/games/final-bout/">日本語</a>
+</p>
 
 > [!IMPORTANT]
 > **You need your own copy of the game.** No game data is stored here: no code, no artwork file and no
@@ -58,15 +91,15 @@
 
 ## What works
 
-| | |
-|---|---|
-| **Battle** | Against the computer or a second player. The ten characters of the select screen were each seen in a fight |
-| **Tournament** | Eight fighters, the bracket and the first fight |
-| **Build-up** | Raise your own fighter; memory-card save and load |
-| **Picture** | Higher internal resolution (tested at 1280x960), OpenGL, HD textures |
-| **Speed** | The original speed of the European disc, measured in a fight, with and without the HD textures. As on the PlayStation, a fight draws 25 new pictures per second; turn on **60 pictures a second (fights)** in the **Mods** page for 60, at the same speed |
-| **Sound** | Music, voices and effects; no gap in a 21,000-picture test session |
-| **BIOS** | None to find: the free OpenBIOS is built in |
+| | | |
+|---|---|---|
+| <img src="docs/readme/i-controls.svg" width="24" height="24" alt=""> | **Battle** | Against the computer or a second player. The ten characters of the select screen were each seen in a fight |
+| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Tournament** | Eight fighters, the bracket and the first fight |
+| <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Build-up** | Raise your own fighter; memory-card save and load |
+| <img src="docs/readme/i-resolution.svg" width="24" height="24" alt=""> | **Picture** | Higher internal resolution (tested at 1280x960), OpenGL, HD textures |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | The original speed of the European disc, measured in a fight, with and without the HD textures. As on the PlayStation, a fight draws 25 new pictures per second; turn on **60 pictures a second (fights)** in the **Mods** page for 60, at the same speed |
+| <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | Music, voices and effects; no gap in a 21,000-picture test session |
+| <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
 This is an **early version, tested on macOS (Apple Silicon) only**. A whole tournament, the ending, the
 hidden characters and long sessions are not tested yet. [ROADMAP.md](ROADMAP.md) lists every check and what comes next.
@@ -168,21 +201,10 @@ Each picture becomes four times larger, in two passes. We call it **DualPass HD*
    downloaded once (about 50 MB), and needs a graphics card with Vulkan or Metal. Without it, pass 1 is used alone. The tool
    checks every drawing that comes back from the graphics card: a damaged one, with noise or stripes, keeps pass 1.
 
-The **Mods** page has two switches for HD textures. The second one, **HD Texture Packs**, is for a pack that someone else made: you
-choose its folder there. This is what the game shows:
-
-| HD Textures (from your disc) | HD Texture Packs | What you see |
-|:---:|---|---|
-| Off | Off | The original textures |
-| **On** | Off, even with a folder still chosen | The pack made from your disc |
-| **On** | On, no folder chosen or an empty one | The pack made from your disc |
-| **On** | On, with a pack in its folder | The pack in that folder |
-| Off | On, with a pack in its folder | The pack in that folder |
-
-The pack made from your disc has its own folder, `mods/texture-packs/SLES-03735-dualpass`, beside the game. It stays there when you
-turn the switch off, so turning it on again is immediate. A pack that you made with version 0.1.0, in the folder `SLES-03735`, is
-checked, corrected and moved there in about a minute. A pack that someone else made, or that you changed, is never touched. The pack made
-from your disc is game data: keep it for yourself.
+The pack has its own folder, `mods/texture-packs/SLES-03735-dualpass`, beside the game. A pack that you made with version 0.1.0,
+in the folder `SLES-03735`, is checked, corrected and moved there in about a minute. A pack that someone else made, or that you changed, is
+never touched: to load it, choose its folder in **HD Texture Packs** and turn that switch on. With both switches on, that pack is
+used. The pack made from your disc is game data: keep it for yourself.
 
 <details>
 <summary><b>The same with a command</b></summary>
@@ -195,12 +217,6 @@ python3 tools/assets/dbfb_hdpack.py "/path/to/Dragon Ball - Final Bout (Europe).
 
 Then turn on **HD Textures (from your disc)** in the **Mods** page.
 </details>
-
-> [!NOTE]
-> The release kits have the engine fixes this pack needs. A build from the source of the `main` branch does not yet: it showed
-> the HD version of only about one texture in five during a fight. psxrecomp now has the same correction
-> ([pull request 1180](https://github.com/RetroPortingToolKit/psxrecomp/pull/1180) by [Gregware-p](https://github.com/Gregware-p));
-> it comes to `main` with the next update of the framework.
 
 ## Troubleshooting
 
@@ -240,20 +256,21 @@ cd DragonBallFinalBoutRecomp
 ```
 
 ```bash
-python3 psxrecomp/tools/title.py build --project-root . --mode quick --cmake-arg=-DCMAKE_BUILD_TYPE=Release --jobs 3 --disc "/path/to/Dragon Ball - Final Bout (Europe).cue"
+python3 psxrecomp/psxrecomp_cli.py generate --config game.toml --project-root . --disc "/path/to/Dragon Ball - Final Bout (Europe).cue"
 ```
 
 ```bash
-build/quick/Dragon_Ball_Final_Bout
+python3 psxrecomp/psxrecomp_cli.py rebuild --config game.toml --project-root . --build-dir build-release --exe-basename Dragon_Ball_Final_Bout --no-pgo
 ```
 
-It takes about 3 minutes on an Apple Silicon Mac. The saves are then in the `saves` folder of the repository, and an HD pack
-goes to `build/quick/mods/texture-packs/SLES-03735-dualpass`.
+```bash
+build-release/Dragon_Ball_Final_Bout
+```
 
-**Release kits** are built from the [`release`](https://github.com/BenGlut/DragonBallFinalBoutRecomp/tree/release) branch,
-with [BenGlut/psxrecomp, branch `dragon-ball-final-bout-kit`](https://github.com/BenGlut/psxrecomp/tree/dragon-ball-final-bout-kit).
-psxrecomp itself no longer makes kits that build the game on the player's computer; its present way ships compiled game code,
-which this project does not do.
+The generated game code stays in `generated/` on your computer. The release kits are made from the same files by
+[the kit workflow](.github/workflows/setup-kit.yml). The engine is
+[BenGlut/psxrecomp, branch `kit-common`](https://github.com/BenGlut/psxrecomp/tree/kit-common): psxrecomp itself no longer makes kits that
+build the game on the player's computer; its present way ships compiled game code, which this project does not do.
 
 ## Framework
 
@@ -267,7 +284,7 @@ disc, the overlays and the textures work.
 
 | Path | Contents |
 |---|---|
-| `title.toml`, `game.toml` | Title configuration: disc, recompiler, runtime |
+| `game.toml`, `CMakeLists.txt` | Title configuration: disc, recompiler, runtime, build |
 | `seeds/`, `aot/overlays.json` | Function seeds and the list of overlays compiled ahead of time |
 | `tools/assets/dbfb_hdpack.py` | Makes the HD texture pack from your disc |
 | `packaging/` | Release recipe |
@@ -291,3 +308,15 @@ disc, the overlays and the textures work.
 
 This is an unofficial fan project, not affiliated with or endorsed by the owners of Dragon Ball or of the game. Names and
 pictures belong to their owners. No game data is distributed here: use a disc you own.
+
+<!-- retcomm-readme-raid -->
+---
+
+<p align="center">
+  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
+</p>
+<!-- /retcomm-readme-raid -->

@@ -1,0 +1,62 @@
+# Changelog
+
+Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
+
+## 0.3.0 (2026-12-26)
+
+### Added
+
+- **60 pictures a second (fights)** in the launcher's **Mods** page, off by default. The original draws 25. The camera, the fighters and
+  the background are drawn in between two steps of the game; the steps, the hits and the timing stay the original's. It needs OpenGL
+  and 4:3; when a picture cannot be placed, the fight shows 50.
+
+### Changed
+
+- The engine is now the one shared with the author's other games, on psxrecomp of 25 December 2026.
+
+### Known issues
+
+- With 60 pictures, energy effects still move 25 times a second, and the picture comes about 10 ms later than without the option.
+- Throws were not checked at 60 pictures.
+- Save states of earlier versions no longer load. Save on the memory card before you update.
+
+## 0.2.0 (2026-12-25)
+
+### Added
+
+- HD textures with one switch: turn on **HD Textures (from your disc)** in the launcher's **Mods** page, and the pack is made with a
+  progress bar and a Cancel button. Taken from Micro Machines V3 0.11.1. Tried with a real disc on macOS only.
+- The pack has its own folder, `mods/texture-packs/SLES-03735-dualpass`, and is loaded from there whatever folder is chosen in
+  **HD Texture Packs**. A pack made with 0.1.0 is checked and moved there; one that the player changed is not touched.
+- Every drawing that comes back from the AI pass is compared with the one it was made from. Some graphics cards return noise or
+  stripes without an error: such a drawing keeps pass 1, and above 5 % the whole pack does. Reported by Gregware-p.
+
+### Changed
+
+- TwinPass HD is now called DualPass HD. It is the same method.
+
+### Fixed
+
+- HD textures: no more dark dots round smoke and shadows. The rounded outline no longer grows beside a see-through colour. Found in
+  Micro Machines V3. A pack made with 0.1.0 is corrected in place.
+- HD texture tool: its launcher mode no longer hangs on Windows. Found and fixed by Gregware-p in Micro Machines V3
+  (BenGlut/MicroMachinesV3Recomp#3). The command of version 0.1.0 was not affected.
+
+### Known issues
+
+- A new kit keeps the memory cards in `saves`, or in `build-release/saves` when a setting was changed in the setup window.
+- Windows and Linux were built and checked automatically, not played.
+
+## 0.1.0 (2026-12-25)
+
+### Added
+
+- The game as a kit for macOS (Apple Silicon), Windows x64 and Linux x64: it is built on the player's computer from their own disc.
+- Higher internal resolution with OpenGL, and the free OpenBIOS.
+- TwinPass HD (called DualPass HD since 0.2.0): `tools/assets/dbfb_hdpack.py` makes HD textures from the player's disc.
+
+### Known issues
+
+- Windows and Linux were built and checked automatically, not played.
+- With HD textures, the original pictures can show for a moment at the start of a fight: about 45 of the 996 pictures are ready in advance.
+- A whole tournament, the ending, the hidden characters and long sessions are not tested.

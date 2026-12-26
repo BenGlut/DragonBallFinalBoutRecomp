@@ -1,5 +1,4 @@
-# Release-kit branch: self-compile setup host on the kit framework (see README "Release kits").
-# The main branch uses the title.toml layout instead.
+# The game is compiled on the player's computer, from their own disc (see README "Build from source").
 cmake_minimum_required(VERSION 3.20)
 set(PSXRECOMP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/psxrecomp" CACHE PATH "Path to psxrecomp")
 if(NOT EXISTS "${PSXRECOMP_ROOT}/runtime/runtime.cmake")

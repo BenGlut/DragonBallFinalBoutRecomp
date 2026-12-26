@@ -65,9 +65,8 @@ the end of the boot EXE's last page (zero padding).
 
 ## Build and test (2026-12-25, macOS arm64)
 
-- Framework pinned at `24fcb8f5`, one merge before master `fa5e969a`: that merge brings recomp-image-core `54feb99`, whose
-  `nintendo_disc.cpp:1267` does not compile with Apple's libc++ (file clock count is `__int128`). Fixed in recomp-image-core
-  `2839aad`; move back to master once psxrecomp takes it.
+- Framework: BenGlut/psxrecomp `kit-common`, see `framework_pins.txt`. The measures below were made with `24fcb8f5` (upstream master of
+  25 December 2026), those of the 60 pictures with the engine named in their section.
 - Overlays: 15,141 audited static variants from the 6 files. Peak memory of the build about 0.65 GB.
 - Debug server on port **4372** (Micro Machines V3 uses 4370, Grand Theft Auto 4371).
 - Pad words (active low): Cross 0xBFFF, Square 0x7FFF, Triangle 0xEFFF, Circle 0xDFFF, Start 0xFFF7, Up 0xFFEF, Right 0xFFDF,
@@ -112,9 +111,8 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
 - A save state keeps the list of HD pictures of its pack. After a change of that list, the original textures show until the
   next screen loads.
 - Result in a fight: 94 to 97 % of the textured draws use the pack, 50 frames/s with it.
-- The engine needs six fixes to show the pack fully; the pinned revision has none of them. Without them, a fight whose HD
-  pictures are larger than the 64 MiB decode budget keeps most original textures. Five are proposed upstream:
-  psxrecomp #1183, #1184, #1186, #1187, #1188. The sixth (draw an uploaded picture without its decoded pixels) is local.
+- The pack needed six engine fixes to show fully. They are in the engine used since 0.2.0; without them, a fight whose HD pictures
+  are larger than the 64 MiB decode budget keeps most original textures.
 
 ## Fights played by the computer (2026-12-25)
 
@@ -122,3 +120,35 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
   from about picture 7,640 after power-on (two and a half minutes).
 - In a VS MAN fight, bit 0 of the bytes at 0x80072638 (player 1) and 0x800726B4 (player 2) hands that fighter to the computer.
   With both set, any two fighters fight each other. The README pictures were made this way.
+
+## 60 pictures a second in fights (2026-12-26, macOS arm64, 4:3, OpenGL)
+
+`mods/plugins/dbfb_smooth.c`, off by default. A fight does one step per picture, 25 a second, each lasting 2 VBlanks of 50 Hz. The step keeps
+its 2 VBlanks. The game's drawing is called 2 or 3 times more per step, with camera, sky and fighters placed between their last two steps,
+and each added picture is shown at its own moment of a 60 Hz screen (`psx_mod_present_display_at`). The last drawing of a step is the
+original's: it tests the hits. Everything the added drawings move is put back.
+
+Measured before the change of engine of 0.3.0, on psxrecomp `7b5072f7` + the timed pictures; each test plays the same save state with the
+option off, on, and off again, and its thresholds were written before the run:
+
+- Rate, as a player starts it: 59.6 pictures a second, 589 of 596 different from the one before; 49.8 without the option. HD on: 59.6
+  and 59.7 on two other fights.
+- Same fight: state equal at every one of 1,200 steps on three stages, 450 steps with two players, with and without pauses, and 374 steps
+  through a K.O., the winner and the fade. The voices of the sound chip get the same values in the same order on the same VBlanks. On
+  one stage only about 700 of the 1,200 steps were at 60 (the fault corrected below); it, and two players, are to be run again on the new engine.
+- Memory that differs after 1,200 steps: drawing lists, screen points and packets. 0x8002C758 only counts drawings.
+- When a picture cannot be placed, the fight shows 50. A first refusal is asked again after 5 steps, a second in a row after 500.
+
+**Failed at the first run, then repeated:**
+
+- Going back to 50: the test looked for a refusal during 10 s, but the mod asks only every 20 s (500 steps), so it saw none. The test was
+  wrong: its window is now 25 s. Repeated: 49.7 a second, 2 refusals, no picture placed.
+- HD on, third fight: 524 of 597 pictures new (88 %) where the test asked for 95 %. The fighters stand still there: the same scene without
+  the option has 440 of 498 new (88 %). The test was wrong: it now asks for 95 %, or no more than 2 points less than the same scene without
+  the option. Repeated: 526 of 598.
+- These two runs still showed a real fault: one refusal while a save state loads kept the fight at 50 for 20 s. Corrected (5 steps).
+
+**Still failed:** VSync on, 58.9 to 59.0 new pictures a second in four runs of 10 s, where the test asked for at least 59. The threshold stays.
+Without VSync the same scene gives 59.0.
+
+**Not tested:** a throw (the test's buttons never reached one), 16:9, Windows, Linux.

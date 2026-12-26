@@ -10,26 +10,32 @@
 - Build-up: new character, one full fight, memory-card save, load after a restart.
 - Options: the screen opens and the gauge setting can be entered.
 - The demonstration fight after the opening movie, and fights with the computer on both sides (see NOTES.md).
-- HD textures made from the player's disc (`tools/assets/dbfb_hdpack.py`), 50 frames/s; needs engine fixes that are not in the
-  pinned framework yet (see NOTES.md).
-- Fresh recursive clone built with `--mode release`: starts and reaches the game (no fight played with it).
+- HD textures made from the player's disc (`tools/assets/dbfb_hdpack.py`), 50 frames/s.
+- Release 0.1.0: setup kits for macOS, Windows and Linux without game data. The macOS kit was installed through its setup window
+  (3 minutes), one full fight was played in it with HD textures at 49.7 frames/s; the Windows and Linux kits were built and checked
+  by GitHub, the Windows one also starts there. Nobody has played on those two yet.
+- Release 0.2.0: the macOS kit installed as a new player (3 minutes 22 seconds). The HD switch, its Cancel button and the whole pack
+  (996 pictures in 6 minutes 51 seconds), one fight in HD to its end at 49.7 frames/s without a sound gap, a pack and a memory card
+  of 0.1.0 taken over. The Windows and Linux kits were built and checked by GitHub, not played.
+- 60 pictures a second in fights (0.3.0, off by default): the same fight and the same sounds as without it (see NOTES.md).
+- Fresh recursive clone of the layout before 0.3.0, built with `--mode release`: starts and reaches the game (no fight played with it).
 
 ## Fails
 
 - No fault seen in the game so far.
-- psxrecomp master `fa5e969a` does not compile on macOS, so the framework is pinned one merge earlier (see NOTES.md).
+- 60 pictures a second with VSync on: 58.9 to 59.0 new pictures a second where the test asked for 59 (see NOTES.md).
 
 ## Not tested
 
 - A whole tournament, the other three Build-up icons, Build up the Tournament, most options, the hidden characters.
-- The end of the game and its credits, the second memory card, the launcher window, a real controller, long sessions.
-- Windows and Linux.
+- The end of the game and its credits, the second memory card, a real controller, long sessions.
+- Throws and 16:9 at 60 pictures a second.
+- Playing on Windows and Linux; saving in a kit (loading was checked with 0.2.0, both with a source build).
 
 ## Next steps
 
 1. List the project in the psxrecomp README (needs the owner's go-ahead).
-2. Return to psxrecomp master when it takes the recomp-image-core fix.
-3. Widescreen: find the fight camera and check whether it uses the GTE; keep the health bars at the edges.
-4. HD textures: get the engine fixes into the framework used here, then a one-click mod in the launcher.
-5. Mods: a "watch" mode (computer against computer), faster loading.
-6. Setup kits without game data for macOS, Windows and Linux, then a first release.
+2. 16:9 in its own version, off by default until played.
+3. 60 pictures a second: energy effects between two steps too.
+4. Mods: a "watch" mode (computer against computer), faster loading.
+5. A whole tournament and the ending, then a session of an hour.
