@@ -13,7 +13,7 @@ game_id = "SLES-03735"
 [[feature]]
 id = "smooth"
 name = "60 pictures a second (fights)"
-description = "Smoother movement in fights: camera, fighters and background. Energy effects keep their own rhythm. The picture comes about 10 ms later than without it. Needs OpenGL and 4:3; anywhere else it shows 50. Menus and films do not change."
+description = "Smoother movement in fights: camera, fighters, background and energy effects. Smoke, trails and lightning keep their own rhythm. The picture comes about 10 ms later than without it. Needs OpenGL and 4:3; anywhere else it shows 50. Menus and films do not change."
 group = "Visual"
 channel = "experimental"
 default_enabled = false

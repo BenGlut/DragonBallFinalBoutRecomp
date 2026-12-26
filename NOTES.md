@@ -171,6 +171,16 @@ option off, on, and off again, and its thresholds were written before the run. T
 - A save state with another HD pack's identity, loaded right after a start: 38 HD draws per guest frame instead of 928, nothing broken on
   the pictures looked at, and 723 in the next fight. In a session that has already shown the same pictures, HD stays on at once.
 
+**Energy effects between two steps (0.3.1, development build of `a4d426e`, engine 1513ecec, 2026-12-26):**
+
+- Effects made of a model: 60 places, GsDOBJ5 at 0x8007C234, GsCOORDINATE2 at 0x8007C6E4. One that both steps show with the same model
+  is moved in a straight line; one that jumps more than 1024 is a new one and stays. `DBFB_EFFECTS=25` gives the 0.3.0 way.
+- Same fight: 900 steps on two saved fights with balls of energy, option off, on, off: state equal at every step, 2,180 and 1,556 voices
+  equal on the same VBlanks. 642 and 813 effects moved, none left out, no picture refused.
+- A ball on film, 27 pictures: before, 11 jumps of 32 to 37 points out of 960 with still pictures between them, then a slow end; now a move
+  in all 27, 13 to 18 points until it leaves the screen.
+- Still 25 a second: flat effects (0x8007EC44: smoke), trails (0x800A85EC) and stage animations (0x800A8778: lightning).
+
 **Failed at the first run, then repeated:**
 
 - Going back to 50: the test looked for a refusal during 10 s, but the mod asks only every 20 s (500 steps), so it saw none. The test was

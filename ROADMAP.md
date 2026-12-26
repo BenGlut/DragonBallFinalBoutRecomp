@@ -17,7 +17,7 @@
 - Release 0.2.0: the macOS kit installed as a new player (3 minutes 22 seconds). The HD switch, its Cancel button and the whole pack
   (996 pictures in 6 minutes 51 seconds), one fight in HD to its end at 49.7 frames/s without a sound gap, a pack and a memory card
   of 0.1.0 taken over. The Windows and Linux kits were built and checked by GitHub, not played.
-- 60 pictures a second in fights (0.3.0, off by default): the same fight and the same sounds as without it (see NOTES.md).
+- 60 pictures a second in fights (0.3.0, off by default; energy effects too since 0.3.1): the same fight and the same sounds as without it (see NOTES.md).
 - Fresh recursive clone of the layout before 0.3.0, built with `--mode release`: starts and reaches the game (no fight played with it).
 
 ## Fails
@@ -36,6 +36,6 @@
 
 1. List the project in the psxrecomp README (needs the owner's go-ahead).
 2. 16:9 in its own version, off by default until played.
-3. 60 pictures a second: energy effects between two steps too.
+3. 60 pictures a second: smoke, trails and lightning between two steps too.
 4. Mods: a "watch" mode (computer against computer), faster loading.
 5. A whole tournament and the ending, then a session of an hour.
