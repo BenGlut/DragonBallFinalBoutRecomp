@@ -4,9 +4,11 @@ For macOS (Apple Silicon), Windows x64 and Linux x64.
 
 ## New in 0.3.0
 
-- **60 pictures a second in fights.** Turn on **60 pictures a second (fights)** in the **Mods** page. The original draws 25. The camera, the fighters and the background move in between; the fight itself keeps its speed, its hits and its timing. It is **off** until you turn it on.
+- **60 pictures a second in fights.** Turn on **60 pictures a second (fights)** in the **Mods** page. The original draws 25. The camera, the fighters and the background move in between; the fight itself keeps its speed, its hits and its timing. It is **off** by default.
 
-With the option off, the game plays as in 0.2.0.
+- **HD textures: no more grid in the sky.** A pack you already made gets its new backgrounds at the next start.
+
+With the 60 pictures off, the game plays as in 0.2.0.
 
 ## If you have an older version
 
@@ -25,7 +27,7 @@ Unzip 0.3.0 in a new folder, build again, start the game once and quit. Then cop
 | 60 pictures in a fight | TO CHECK | **No** | **No** |
 | 60 pictures with HD textures | TO CHECK | **No** | **No** |
 
-Tell us how it runs there in the [issues](https://github.com/BenGlut/DragonBallFinalBoutRecomp/issues).
+Tell us how it runs in the [issues](https://github.com/BenGlut/DragonBallFinalBoutRecomp/issues).
 
 ## Known limits
 

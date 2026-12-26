@@ -100,6 +100,34 @@ def background():
     for i, (u, v) in enumerate(((0, 0), (16, 0), (0, 16))): struct.pack_into('<BBHHH', d, 0x1008 + i * 8, u, v, 0, 0, 10)
     k = hd.drawings(bytes(d)); assert k[10, 0, 0] == k[10, 16, 0] != k[10, 0, 16], 'drawings() joins the wrong tiles'
 
+def sky():
+    """a background whose tiles lie in the picture in another order than on the screen: the model gets it as the game shows it, going round,
+    so a model that looks at the neighbours leaves no line at the borders of the tiles. Alone, each tile gets one"""
+    n = 8; grey = tuple(0x8000 | k * 1057 for k in range(8, 24)); shade = lambda x: min(x, 127 - x) // 4                  # up, then down: goes round
+    place = [(i * 5 + 3) % n for i in range(n)]; row = [0] * (n * 16)                                                    # where tile i is in the picture
+    for i, c in enumerate(place): row[c * 16:c * 16 + 16] = [shade(i * 16 + x) for x in range(16)]
+    img = bytes(row[x] | row[x + 1] << 4 for x in range(0, n * 16, 2)) * 32
+    d = bytearray(0x2000); d[0:2] = b'\x23\0'; d[0x1000] = 0x22; d[4:8] = bytes((n, 2, 16, 16)); struct.pack_into('<16H', d, 8, *range(n), *range(n)); struct.pack_into('<H', d, 0x1004, n)
+    for i, c in enumerate(place): struct.pack_into('<BBHHH', d, 0x1008 + i * 8, c * 16, 0, 480 << 6, 0, 10)
+    s = hd.scene(bytes(d), dict(x=640, y=0, w=n * 4, h=32, cx=0, cy=480, cw=16, clut=grey)); assert s['put'] == [(i * 16, 0) for i in range(n)], 'scene(): %r' % s['put']
+    cells = {grey: {(x, y) for x in range(n) for y in range(2)}}; worst = []
+    for scenes in ([s], []):
+        job = dict(crc=3, mode=0, w=n * 4, h=32, img=img, pals=[grey], cells=cells, part={(x, y): (x, y) for x, y in cells[grey]}, scenes=scenes, effect=False)
+        with tempfile.TemporaryDirectory() as t:
+            src, dst, out = (os.path.join(t, d) for d in ('src', 'dst', 'out'))
+            for d in (src, src + '-colours', dst, out): os.makedirs(d)
+            assert hd.ai_before((job, src)) == (1 + n if scenes else 2 * n)                                             # the row below is in no tile
+            for name in os.listdir(src):                                                                                # the model: twice as large, and soft
+                W, H, _, b = hd.read_png(os.path.join(src, name)); rows = []
+                for y in range(H):
+                    v = [b[(y * W + min(max(x + k, 0), W - 1)) * 4] for x in range(W) for k in range(-6, 7)]; v = [sum(v[x * 13:x * 13 + 13]) // 13 for x in range(W)]
+                    rows += [b''.join(bytes((c, c, c, 255)) * 2 for c in v)] * 2
+                hd.png(os.path.join(dst, name), W * 2, H * 2, b''.join(rows))
+            assert hd.ai_after((job, src, dst, out)) == 0; W, _, _, b = hd.read_png(os.path.join(out, '%08x-%08x.png' % (3, hd.pal_crc(grey))))
+        line = [b[(32 * W + c * 64 + x) * 4] for c in place for x in range(64)]; step = [abs(line[x] - line[x - 1]) for x in range(len(line))]
+        worst.append((max(step[::64]), max(step[x] for x in range(len(step)) if x % 64)))
+    assert worst[0][0] <= worst[0][1] < worst[1][0], 'lines at the borders of the tiles: %r' % worst
+
 def disc(path, name, data):
     """a raw disc image with one file"""
     def entry(lba, size, flags, n): return struct.pack('<BBIIII7sBBBHHB', 33 + len(n) + (len(n) + 1) % 2, 0, lba, 0, size, 0, bytes(7), flags, 0, 0, 1, 0, len(n)) + n + bytes((len(n) + 1) % 2)
@@ -126,7 +154,7 @@ def launcher(source, out, reference):
     assert 'cancelled' in say, 'closing stdin does not cancel'
 
 def main():
-    colours(); background(); damage(); outline()
+    colours(); background(); sky(); damage(); outline()
     with tempfile.TemporaryDirectory() as t:
         img = bytes((x * 7 + y * 3) & 255 for y in range(16) for x in range(8))                # 16 x 16, 4 bits per pixel
         pal = struct.pack('<16H', *[0] + [0x8000 | k * 2114 for k in range(1, 16)])

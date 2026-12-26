@@ -100,8 +100,10 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
   file. Backgrounds are Sony BGD + CEL blocks (32 x 32 tiles), after their TIM.
 - `tools/assets/dbfb_hdpack.py` reads which part of a picture is used with which palette from those records: pass 2 (AI) works
   only there. Parts with different palettes are kept apart in both passes, or the neighbour's colours show at tile corners.
-  Background tiles are kept apart too, unless they touch in the picture and on the screen: neighbours in the picture are
-  often far apart on the screen, and mixing them left specks and faint squares in the sky.
+  Backgrounds go through pass 2 whole, put together from their map as on the screen, then each tile is cut out again (`scene()`,
+  version 4). Enlarged alone, a tile does not know its neighbour: 134 of 570 smooth borders had a line of over 2 levels in 0.2.0.
+  A tile shown in several places is taken from the one with its most frequent neighbours. Some tiles are off the 16 texel grid,
+  and some have bit 14 set in their page word, which the console ignores; version 3 left those out of pass 2.
 - The AI model moves flat colours by 3 to 7 levels out of 255. Pass 2 gives every 16 x 16 texel square its average colour back.
 - A graphics card can return noise or stripes without an error, so each AI area is compared with the picture it was made from.
   An area keeps pass 1 when a square of 8 x 8 texels is more than 55 levels away, or a square of 4 x 4 more than 70. The good
