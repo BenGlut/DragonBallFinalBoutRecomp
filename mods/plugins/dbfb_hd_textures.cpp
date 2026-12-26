@@ -171,7 +171,8 @@ bool run_tool(SDL_Process* process, const ModPrepareProgress& progress, std::str
 }
 
 /* The player stopped the update of a pack: play with the old one until the
- * program ends. The tool replaces a pack only when the new one is complete. */
+ * program ends. The tool replaces a pack only when the new one is complete.
+ * After Cancel the launcher shows a text of its own, so ours says it before. */
 std::atomic<bool> later{false};
 
 bool make(const ModPrepareContext& context, const fs::path& pack, bool want_ai, const ModPrepareProgress& progress,
@@ -208,7 +209,7 @@ bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&,
     if (!old.present) return make(context, pack, want_ai, context.progress, reason);
     bool canceled = false;
     const auto progress = [&](float fraction, const std::string& text) {
-        if (!context.progress(fraction, "Better HD pack (Cancel: later). " + text)) canceled = true;
+        if (!context.progress(fraction, "Making a better HD pack. To play now with the one you have: Cancel, then Play.\n" + text)) canceled = true;
         return !canceled;
     };
     if (make(context, pack, want_ai, progress, reason)) return true;
@@ -217,7 +218,6 @@ bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&,
         std::fprintf(stderr, "dbfb.hd-textures: %s; the pack that is there is used\n", reason.c_str());
         return true;
     }
-    reason = "Your HD pack is still there: press Play to use it now. The better one is made at the next start.";
     return false;
 }
 
