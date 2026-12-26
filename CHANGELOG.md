@@ -18,12 +18,14 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 
 - HD textures: fine lines formed a grid in the sky and showed the squares of the backgrounds, in 0.2.0 too. Each background is now
   enlarged as one picture. Four backgrounds also had parts without pass 2. A pack made with an older version gets the new backgrounds
-  at the next start; the rest of the pack stays.
+  at the next start; the rest of the pack stays. The pack now takes about 680 MB.
 
 ### Known issues
 
 - With 60 pictures, energy effects still move 25 times a second, and the picture comes about 10 ms later than without the option.
 - Throws were not checked at 60 pictures.
+- HD textures: the life bars, the names, VS and M.T.O ON stay at the console's resolution in a fight. The pack does not hold them.
+- A save state made with another HD pack shows the original pictures until the next fight.
 - Save states of earlier versions no longer load. Save on the memory card before you update.
 
 ## 0.2.0 (2026-12-25)

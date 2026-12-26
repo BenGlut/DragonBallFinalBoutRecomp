@@ -131,17 +131,33 @@ and each added picture is shown at its own moment of a 60 Hz screen (`psx_mod_pr
 original's: it tests the hits. Everything the added drawings move is put back.
 
 Measured before the change of engine of 0.3.0, on psxrecomp `7b5072f7` + the timed pictures; each test plays the same save state with the
-option off, on, and off again, and its thresholds were written before the run:
+option off, on, and off again, and its thresholds were written before the run. The trial kits of 0.3.0 gave the results after this list:
 
 - Rate, as a player starts it: 59.6 pictures a second, 589 of 596 different from the one before; 49.8 without the option. HD on: 59.6
   and 59.7 on two other fights.
 - Same fight: state equal at every one of 1,200 steps on three stages, 450 steps with random buttons on pad 1
   against the computer, with and without pauses, and 374 steps through a K.O., the winner and the fade. The voices of the sound chip get the same values in the same order on the same VBlanks. On
-  one stage only about 700 of the 1,200 steps were at 60 (the fault corrected below); it is to be run again on the new engine.
+  one stage only about 700 of the 1,200 steps were at 60 (the fault corrected below); run again on the new engine, see below.
 - The run with random buttons was called "two players" here until 26 December. It was not: the step was 0x44, so the computer held fighter 2.
   Check that 0x80034F2C is 0x41 before a two-player test. The main menu is one Start after the title screen.
 - Memory that differs after 1,200 steps: drawing lists, screen points and packets. 0x8002C758 only counts drawings.
 - When a picture cannot be placed, the fight shows 50. A first refusal is asked again after 5 steps, a second in a row after 500.
+
+**Measured again in the macOS trial kits of 0.3.0** (built by GitHub: `03f67ace`, then `96f5447` where said):
+
+- Rate, 10 s each, a fight that moves: 59.7 pictures a second as a player starts it, 593 of 597 different from the one before; 49.8 without the
+  option (`96f5447`). HD on: 59.6 and 59.7 on two moving fights, 59.7 on a calm one. No sound gap.
+- Same fight: 1,200 steps on three fights, one of them in `96f5447`; the fight that had only about 700 steps at 60 above now has them all.
+  State equal at every step, voices equal on the same VBlanks.
+- Two human players (step 0x41, both computer bits clear, each pad moves only its own fighter): the same for 450 steps, with and without
+  pauses. The pads are the debug server's ports, not two physical controllers.
+- Going back to 50 when a picture cannot be placed: 49.7 shown a second, 2 refusals in 25 s, no picture placed (`96f5447`).
+- One whole fight of two players in HD at 60, to its end: 49.9 guest frames a second, no sound gap (`96f5447`).
+- A first round of these used a fight that stood still (both life bars empty) and passed, because the threshold compared with the option off.
+  It does not count. The rate test now fails when fewer than half of the pictures differ without the option.
+- One try to reach a throw between two players failed.
+- A save state with another HD pack's identity, loaded right after a start: 38 HD draws per guest frame instead of 928, nothing broken on
+  the pictures looked at, and 723 in the next fight. In a session that has already shown the same pictures, HD stays on at once.
 
 **Failed at the first run, then repeated:**
 

@@ -42,7 +42,7 @@ switch = "HD Textures (from your disc)"
 command = "python3 tools/assets/dbfb_hdpack.py \"path/to/your disc.cue\" --out build-release/mods/texture-packs/SLES-03735-dualpass --ai"
 ai_pass = true
 time = "6 to 8 minutes"
-size = "about 610 MB"
+size = "about 680 MB"
 needs = ["OpenGL", "internal resolution 4x or more", "a graphics card with Vulkan or Metal for the second pass"]
 
 [[adds]]

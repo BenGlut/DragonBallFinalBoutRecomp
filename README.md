@@ -190,7 +190,7 @@ Every key can be changed in the launcher's **Controller** page.
 ## HD textures
 
 Turn on **HD Textures (from your disc)** in the **Mods** page. The launcher makes the pack from **your** disc right away, with
-a progress bar and a **Cancel** button. It takes 6 to 8 minutes on an Apple Silicon Mac, once, and uses about 610 MB. Then
+a progress bar and a **Cancel** button. It takes 6 to 8 minutes on an Apple Silicon Mac, once, and uses about 680 MB. Then
 press **PLAY**. After a **Cancel**, the pack is started again when you press **PLAY** or open the launcher; turn the switch off to
 play without HD textures. Choose OpenGL and an internal resolution of 4x or more.
 

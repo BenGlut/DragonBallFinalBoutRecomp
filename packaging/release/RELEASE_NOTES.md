@@ -8,11 +8,9 @@ For macOS (Apple Silicon), Windows x64 and Linux x64.
 
 - **HD textures: no more grid in the sky.** A pack you already made gets its new backgrounds at the next start.
 
-With the 60 pictures off, the game plays as in 0.2.0.
-
 ## If you have an older version
 
-Unzip 0.3.0 in a new folder, build again, start the game once and quit. Then copy from the old folder:
+Unzip 0.3.0 in a new folder, build again, start the game once, quit, then copy from the old folder:
 
 - `card1.mcd` and `card2.mcd`, over the new ones. They are in `saves`, or in `build-release/saves` if you changed settings in the setup window.
 - `build-release/mods/texture-packs`, your HD pack, to the same place.
@@ -24,8 +22,8 @@ Unzip 0.3.0 in a new folder, build again, start the game once and quit. Then cop
 | | macOS | Windows | Linux |
 |---|---|---|---|
 | Kit built, contents checked | Yes | Yes | Yes |
-| 60 pictures in a fight | TO CHECK | **No** | **No** |
-| 60 pictures with HD textures | TO CHECK | **No** | **No** |
+| 60 pictures in a fight | Yes | **No** | **No** |
+| 60 pictures with HD textures | Yes | **No** | **No** |
 
 Tell us how it runs in the [issues](https://github.com/BenGlut/DragonBallFinalBoutRecomp/issues).
 
@@ -33,7 +31,7 @@ Tell us how it runs in the [issues](https://github.com/BenGlut/DragonBallFinalBo
 
 - 60 pictures: needs OpenGL and 4:3; otherwise the fight shows 50. Energy effects still move 25 times a second. The picture comes about 10 ms later than without the option.
 - Throws were not checked at 60.
-- HD textures need OpenGL, an internal resolution of 4x or more, and about 610 MB.
+- HD textures need OpenGL, an internal resolution of 4x or more, and about 680 MB. A save state made with another HD pack shows original pictures until the next fight.
 - Not tested: a whole tournament, the ending, the hidden characters, long sessions.
 
 Unofficial fan project. Keep the HD pack and the built game for yourself.
