@@ -125,6 +125,23 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
 - The pack needed six engine fixes to show fully. They are in the engine used since 0.2.0; without them, a fight whose HD pictures
   are larger than the 64 MiB decode budget keeps most original textures.
 
+**Smooth edges (pack version 5, 0.3.2, 2026-12-26):**
+
+- Cause of the steps: only Scale2x put the holes back, and it rounds corners but keeps one step for each dot of a line that is nearly upright.
+  `outline()` lays the drawn or empty dots of 5 x 5 texels under a soft curve (0.8 texel) and cuts it at the half. Lines and gaps of one
+  texel stay as they were; so do square corners, because on a sheet they are where the box of the next drawing ends (without that rule, four
+  dots of the neighbours showed beside the VS sign).
+- Parts with different palettes are different drawings: no edge between them. A background is one picture that goes round.
+- 1,073 pictures as in version 4, 81 of them the same bytes. HD count with it: 5,206,434 of 5,206,434 textured draws, on the menus, a fight
+  on each of the 11 stages and a battle won (counted before the rule for square corners, which changes no name).
+- An older pack is made again when the launcher opens with the switch on. Tested in the macOS kit of 0.3.2 built by GitHub (run 52018662301,
+  `83c605b`), set up from the disc by clicks (261 s), with a real pack of 0.3.1: **Cancel**, then **PLAY** starts the game with the old pack
+  and leaves no tool at work; everything killed 100 s into the work leaves the old pack byte for byte; the next start makes the new one in
+  518 s, the same bytes as in the development build. Old pack and work together took 1,590 MB at most, 944 MB more than before.
+- The same kit, 1080p, both switches on, a fight played by the computer, 10 s: 60 pictures shown a second (each one new, no sound gap), 2.3 to 2.4 GB of memory. The public 0.3.1 on the same day: 60, 2.3 to 2.4 GB.
+- Still stepped: a border between an opaque and a see-through part (names, "Meteor"). Neither side is empty, and the engine reads bit 15 from
+  the original texel. In places of single dots set crosswise (right side of the moon) a mesh of small dots stays.
+
 ## Fights played by the computer (2026-12-25)
 
 - With no input after the opening movie and the title, the game runs a demonstration fight: step 0x47, Goku against Pan,

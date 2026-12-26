@@ -18,6 +18,9 @@
   (996 pictures in 6 minutes 51 seconds), one fight in HD to its end at 49.7 frames/s without a sound gap, a pack and a memory card
   of 0.1.0 taken over. The Windows and Linux kits were built and checked by GitHub, not played.
 - 60 pictures a second in fights (0.3.0, off by default; energy effects too since 0.3.1): the same fight and the same sounds as without it (see NOTES.md).
+- Release 0.3.2: the macOS kit built by GitHub, set up from the disc by clicks (4 minutes 21 seconds), an HD pack of 0.3.1 made again (Cancel
+  and play, stopped halfway, then whole in 8 minutes 38 seconds), a fight in HD at 60 pictures a second. The Windows kit starts on GitHub's
+  machine; nobody has played on Windows or Linux yet.
 - Fresh recursive clone of the layout before 0.3.0, built with `--mode release`: starts and reaches the game (no fight played with it).
 
 ## Fails

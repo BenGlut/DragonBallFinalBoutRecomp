@@ -2,7 +2,7 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
-## 0.3.2 (2026-12-26)
+## 0.3.2 (2026-12-27)
 
 ### Fixed
 
@@ -13,6 +13,11 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 
 - An older HD pack is made again, once, with a progress bar. **Cancel**, then **PLAY** starts the game at once with the old pack; the new one
   is made at the next start. The old pack is only replaced when the new one is complete.
+
+### Checked
+
+- In the macOS kit: an HD pack of 0.3.1 taken over, also after a Cancel and after a stop halfway. 60 pictures a second with HD textures, and
+  as much memory as 0.3.1.
 
 ### Known issues
 

@@ -4,7 +4,7 @@ For macOS (Apple Silicon), Windows x64 and Linux x64.
 
 ## New in 0.3.2
 
-- **An HD pack you already have is made again, once: TO CHECK minutes on an Apple Silicon Mac, with TO CHECK MB of free space.** To play at once with the old one, press **Cancel**, then **PLAY**. It stays until the new one is complete.
+- **An HD pack you already have is made again, once: about 9 minutes on an Apple Silicon Mac, with 1 GB of free space.** To play at once with the old one, press **Cancel**, then **PLAY**. It stays until the new one is complete.
 - **HD textures have smooth edges.** Hills, rocks and energy effects kept one step for each dot of the original.
 
 ## If you have an older version
@@ -21,16 +21,16 @@ Unzip 0.3.2 in a new folder, build again, start the game once, quit, then copy f
 | | macOS | Windows | Linux |
 |---|---|---|---|
 | Kit built, contents checked | Yes | Yes | Yes |
-| HD pack of 0.3.1 made again | TO CHECK | **No** | **No** |
+| HD pack of 0.3.1 made again | Yes | **No** | **No** |
 | 60 pictures in a fight | Yes | **No** | **No** |
-| 60 pictures with HD textures | Yes, TO CHECK a second | **No** | **No** |
+| 60 pictures with HD textures | Yes, 60 a second | **No** | **No** |
 
 Tell us how it runs in the [issues](https://github.com/BenGlut/DragonBallFinalBoutRecomp/issues).
 
 ## Known limits
 
 - 60 pictures: needs OpenGL and 4:3; otherwise the fight shows 50. Smoke, trails and lightning still move 25 times a second.
-- HD textures need OpenGL, an internal resolution of 4x or more, and about 680 MB. A save state made without them, or with the pack of 0.3.1, shows original pictures until the next fight.
+- HD textures need OpenGL, an internal resolution of 4x or more, and about 680 MB. A save state made without them shows original pictures until the next fight. One made with the pack of 0.3.1 was not tried.
 - Not tested: a whole tournament, the ending, the hidden characters, long sessions.
 
 Unofficial fan project. Keep the HD pack and the built game for yourself.

@@ -1,6 +1,6 @@
 {
- "version": "0.3.1",
- "where": "macOS, OpenGL 4x, development build of the 0.3.0 kit (engine 1513ecec plus a counter), HD pack tool version 4, unchanged since 0.3.0",
+ "version": "0.3.2",
+ "where": "macOS, OpenGL 4x, development build of the 0.3.0 kit (engine 1513ecec plus a counter). Fights by stage and the battle won: HD pack version 5, made at b504085, before the last fix of 0.3.2 (square corners), which changes no name; the other scenes: tool version 4. Both packs hold pictures with the same 1,073 names",
  "scenes": {
   "start and intro": [
    7120,
@@ -31,48 +31,48 @@
    16820
   ],
   "fight, stage 0": [
-   129025,
-   129025
+   157839,
+   157839
   ],
   "fight, stage 1": [
-   161635,
-   161635
+   161813,
+   161813
   ],
   "fight, stage 2": [
-   177384,
-   177384
+   184180,
+   184180
   ],
   "fight, stage 3": [
-   187946,
-   187946
+   121441,
+   121441
   ],
   "fight, stage 4": [
-   154391,
-   154391
+   192797,
+   192797
   ],
   "fight, stage 5": [
-   111310,
-   111310
+   128085,
+   128085
   ],
   "fight, stage 6": [
-   156995,
-   156995
+   185151,
+   185151
   ],
   "fight, stage 7": [
-   181077,
-   181077
+   193801,
+   193801
   ],
   "fight, stage 8": [
-   143154,
-   143154
+   109817,
+   109817
   ],
   "fight, stage 9": [
-   166712,
-   166712
+   188699,
+   188699
   ],
   "fight, stage 10": [
-   97498,
-   97498
+   124033,
+   124033
   ],
   "character choice": [
    39504,
@@ -99,8 +99,8 @@
    1136790
   ],
   "battle against the computer, won": [
-   2410320,
-   2410320
+   3390082,
+   3390082
   ]
  },
  "files": {
