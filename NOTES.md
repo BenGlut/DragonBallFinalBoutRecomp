@@ -115,8 +115,9 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
 - Counted in the running game (`docs/hd-coverage.json`, 2026-12-26): every textured draw has its HD picture in the title, all menus
   opened, the 11 stages, a lost fight to its game over, a tournament up to its first fight and the memory card screen. Two things
   stay original: the films, and a black area drawn behind the Bandai logo, read from what a film left in video memory. The same for a
-  build-up fight, won, up to its save. Not counted: the end of a won battle, the fights of a tournament, the ending, the choice of
-  buttons in the options.
+  build-up fight, won, up to its save, and for a battle against the computer, won, up to the next fight. Not counted: the later fights
+  of a tournament, the ending, the choice of buttons in the options.
+- The large ball of the versus screen can show its original picture for a moment while its HD picture is read (2 draws of 2,830 there).
 - At the start of a fight the pictures are read while the screen fades in from black: in the first 20 pictures of the fade 94 % of
   the draws already show in HD, then 99.9 % or more (Mac, internal disk).
 - Every file of the disc that is not a film was looked at: 37 of 48 hold TIMs and the tool reads them all. The rest is sound,
@@ -179,6 +180,8 @@ option off, on, and off again, and its thresholds were written before the run. T
   equal on the same VBlanks. 642 and 813 effects moved, none left out, no picture refused.
 - A ball on film, 27 pictures: before, 11 jumps of 32 to 37 points out of 960 with still pictures between them, then a slow end; now a move
   in all 27, 13 to 18 points until it leaves the screen.
+- On film from power-on, HD on: auras, balls and two Meteor combos at close range, 59.7 new pictures a second for 56 s. No torn fighter
+  and no misplaced effect on one picture a second, 90 pictures of the combos (three times 30 in a row) and 30 of an aura. The step by step comparison was not made on a combo.
 - Still 25 a second: flat effects (0x8007EC44: smoke), trails (0x800A85EC) and stage animations (0x800A8778: lightning).
 
 **Failed at the first run, then repeated:**
