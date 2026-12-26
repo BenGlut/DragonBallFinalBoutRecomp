@@ -1,9 +1,9 @@
 format_version = 11
 id = "dbfb.smooth"
 version = "1.0.0"
-name = "50 Pictures a Second"
+name = "60 Pictures a Second"
 author = "DragonBallFinalBoutRecomp"
-description = "Fights draw 50 pictures a second instead of 25. The fight itself keeps its speed."
+description = "Fights show 60 new pictures a second instead of 25. The fight itself keeps its speed, its hits and its timing."
 license = "PolyForm-Noncommercial-1.0.0"
 resolver = "declarative"
 
@@ -12,8 +12,8 @@ game_id = "SLES-03735"
 
 [[feature]]
 id = "smooth"
-name = "50 pictures a second"
-description = "Smoother movement in fights, for a faster computer. Experimental."
+name = "60 pictures a second (fights)"
+description = "Smoother movement in fights: camera, fighters and background. Energy effects keep their own rhythm. The picture comes about 10 ms later than without it. Needs OpenGL and 4:3; anywhere else it shows 50. Menus and films do not change."
 group = "Visual"
 channel = "experimental"
 default_enabled = false
