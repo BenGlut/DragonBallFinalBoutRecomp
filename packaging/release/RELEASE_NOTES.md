@@ -15,7 +15,7 @@ Unzip 0.3.0 in a new folder, build again, start the game once and quit. Then cop
 - `card1.mcd` and `card2.mcd`, over the new ones. They are in `saves`, or in `build-release/saves` if you changed settings in the setup window.
 - `build-release/mods/texture-packs`, your HD pack, to the same place.
 
-A save state of an older version may be refused. Memory cards work.
+**Save states of earlier versions no longer load. Save on the memory card before you update** (card of 0.2.0: TO CHECK).
 
 ## What was tested, and where
 
