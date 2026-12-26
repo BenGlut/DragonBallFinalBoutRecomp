@@ -24,8 +24,7 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 
 - With 60 pictures, energy effects still move 25 times a second, and the picture comes about 10 ms later than without the option.
 - Throws were not checked at 60 pictures.
-- HD textures: the life bars, the names, VS and M.T.O ON stay at the console's resolution in a fight. The pack does not hold them.
-- A save state made with another HD pack shows the original pictures until the next fight.
+- A save state made with HD textures off, or with another HD pack, shows the original pictures until the next fight.
 - Save states of earlier versions no longer load. Save on the memory card before you update.
 
 ## 0.2.0 (2026-12-25)
