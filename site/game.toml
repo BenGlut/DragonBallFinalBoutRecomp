@@ -54,6 +54,10 @@ id = "hd"
 text = "HD textures made from your own disc"
 
 [[adds]]
+id = "smooth"
+text = "60 new pictures a second in fights, instead of 25"
+
+[[adds]]
 id = "speed"
 text = "The original speed, in fights too"
 
