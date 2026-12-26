@@ -66,6 +66,15 @@ tested = "macOS"
 experimental = false
 offline_only = false
 
+[[mods]]
+id = "dbfb.smooth"
+name = "60 pictures a second (fights)"
+text = "Shows 60 new pictures a second in fights instead of 25, at the same speed"
+since = "0.3.0"
+tested = "macOS"
+experimental = false
+offline_only = false
+
 [[controls]]
 pad = "D-pad left / right"
 action = "Walk"

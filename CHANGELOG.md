@@ -2,6 +2,19 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.3.0 - not released
+
+### Added
+
+- **60 pictures a second (fights)** in the launcher's **Mods** page, off by default. The original draws 25. The camera, the fighters and
+  the background are drawn in between two steps of the game; the steps, the hits and the timing stay the original's. It needs OpenGL
+  and 4:3; when a picture cannot be placed, the fight shows 50.
+
+### Known issues
+
+- With 60 pictures, energy effects still move 25 times a second, and the picture comes about 10 ms later than without the option.
+- A save state of an older version may be refused. Memory cards work.
+
 ## 0.2.0 - 2026-12-25
 
 ### Added
