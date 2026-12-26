@@ -191,19 +191,19 @@ Every key can be changed in the launcher's **Controller** page.
 
 Turn on **HD Textures (from your disc)** in the **Mods** page. The launcher makes the pack from **your** disc right away, with
 a progress bar and a **Cancel** button. It takes 6 to 8 minutes on an Apple Silicon Mac, once, and uses about 680 MB. Then
-press **PLAY**. After a **Cancel**, the pack is started again when you press **PLAY** or open the launcher; turn the switch off to
-play without HD textures. Choose OpenGL and an internal resolution of 4x or more.
+press **PLAY**. After a **Cancel** of the first pack, it is started again when you press **PLAY** or open the launcher; turn the switch
+off to play without HD textures. Choose OpenGL and an internal resolution of 4x or more.
 
 Each picture becomes four times larger, in two passes. We call it **DualPass HD**:
 
-1. **Clean-up.** The outlines of the drawing are rounded, without adding any new colour.
+1. **Clean-up.** The outlines of the drawing become smooth lines, without adding any new colour.
 2. **AI.** [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) smooths the fighters and the arenas. It is optional,
    downloaded once (about 50 MB), and needs a graphics card with Vulkan or Metal. Without it, pass 1 is used alone. The tool
    checks every drawing that comes back from the graphics card: a damaged one, with noise or stripes, keeps pass 1.
 
-The pack has its own folder, `mods/texture-packs/SLES-03735-dualpass`, beside the game. A pack that you made with version 0.1.0,
-in the folder `SLES-03735`, is checked, corrected and moved there in about a minute. A pack that someone else made, or that you changed, is
-never touched: to load it, choose its folder in **HD Texture Packs** and turn that switch on. With both switches on, that pack is
+The pack has its own folder, `mods/texture-packs/SLES-03735-dualpass`, beside the game. When a new version makes
+better pictures, your pack is made again, once: press **Cancel**, then **PLAY**, to play now with the one you have; the new one is made at
+the next start, and replaces the old one only when it is complete. A pack that someone else made is never touched: to load it, choose its folder in **HD Texture Packs** and turn that switch on. With both switches on, that pack is
 used. The pack made from your disc is game data: keep it for yourself.
 
 <details>

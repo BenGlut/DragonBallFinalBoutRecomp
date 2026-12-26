@@ -2,6 +2,22 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.3.2 (2026-12-26)
+
+### Fixed
+
+- HD textures: hills, rocks, trees, names and energy effects have a smooth edge. In 0.3.1 and before, the edge kept one step for each dot of
+  the original while the inside was HD.
+
+### Changed
+
+- An older HD pack is made again, once, with a progress bar. **Cancel**, then **PLAY** starts the game at once with the old pack; the new one
+  is made at the next start. The old pack is only replaced when the new one is complete.
+
+### Known issues
+
+- With 60 pictures, smoke, trails and lightning still move 25 times a second.
+
 ## 0.3.1 (2026-12-26)
 
 ### Changed
