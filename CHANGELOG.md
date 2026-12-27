@@ -2,6 +2,27 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.3.3 (not released)
+
+### Fixed
+
+- HD textures: the names of the fighters and the word "Meteor" have a smooth edge on their dark box. A mesh of single dots seen on
+  see-through parts of 0.3.2 is gone.
+- With a texture filter on, a dark line ran round hills, trees and other cut-out pictures. It is gone.
+- **Play** starts the game right after the HD pack is made, without opening the launcher again.
+- On a Mac whose Python has no certificates, the setup left out a tool that compiles parts of the game met while playing.
+
+### Changed
+
+- An older HD pack is made again, once, with a progress bar. **Cancel**, then **PLAY** starts the game at once with the old pack.
+- A new version unzipped over the old folder asks to update. Before, the old game started without a word.
+- The game is built without the engine's diagnostic recorders.
+- Recording of replays is off. Files that an earlier version left in `saves/replays` may be deleted.
+
+### Known issues
+
+- With 60 pictures, smoke, trails and lightning still move 25 times a second.
+
 ## 0.3.2 (2026-12-27)
 
 ### Fixed

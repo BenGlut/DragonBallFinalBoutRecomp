@@ -162,10 +162,9 @@ brew install cmake ninja python
 4. Click **Confirm BIOS and Disc**, then **▶ PLAY**. From then on, opening `Dragon_Ball_Final_Bout` goes straight to the launcher.
 
 Your saves are the memory cards `card1.mcd` and `card2.mcd`, inside the folder you unzipped: in **`saves`**,
-or in **`build-release/saves`** if you changed settings in the setup window. For a new version, unzip it into a new
-folder, run the setup again with your disc, start the game once and quit. Then copy your two old card files over the
-new ones, in the folder where the new version made them. Keep the old folder until you have seen your saves in the
-new version.
+or in **`build-release/saves`** if you changed settings in the setup window. For a new version, copy those two files
+somewhere safe, unzip the new kit over the old folder and open `Dragon_Ball_Final_Bout`: it says that the folder holds an
+older version. Click **Generate & rebuild…** once more. Saves, settings, mods and the HD pack stay.
 
 > [!TIP]
 > **macOS says the app "cannot be opened" or "is damaged"?** The download is not signed by Apple. In Terminal, run this once
