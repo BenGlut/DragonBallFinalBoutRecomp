@@ -142,6 +142,22 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
 - Still stepped: a border between an opaque and a see-through part (names, "Meteor"). Neither side is empty, and the engine reads bit 15 from
   the original texel. In places of single dots set crosswise (right side of the moon) a mesh of small dots stays.
 
+**Dark box of the names, dots, and the texture filter (pack version 6, 0.3.3, 2026-12-28):**
+
+- Measured with GitHub's macOS kit (run 52173688081, `9653e7a`, engine bda6654b) on a Mac mini M6 at 1920x1440.
+- Pack version 6: a soft edge between an opaque and a see-through part too (names, "Meteor"), and no mesh of single dots. 1,073 pictures with
+  the same names as in version 5, 638 MB.
+- Dark line with a filter on: the empty dots of an HD picture are black, and the filter mixes them in. The engine now gives them the colour of
+  their neighbours, only while a filter is on: a coloured picture takes more room, so fewer fit in memory, and effects came a picture late.
+- One saved fight, 288 pictures. Filter off, pack version 5: all the same bytes as in 0.3.2 but one, which 0.3.2 itself does not show
+  alike twice. Filter on: 0.3.2 adds 699,082 dark dots, this kit none (it has 39,892 fewer than without the filter).
+- With the filter on, the HD picture of an energy effect can come one or two pictures late.
+- Filter switched during a fight, computer slowed to 30 ms a step or more: the game's own textures show in places until the HD ones are back,
+  5 steps after "on", 7 after "off". From then on every picture to the end (step 60) is the same bytes as in a run that never switched.
+- New player: set up by clicks in 95 s, pack made and **PLAY** pressed in the same launcher, the game runs 276 s after the first click.
+- Update over a set-up 0.3.2 with a real pack: 1,082 files of the player (saves, settings, mods, pack) the same bytes, and the program is the
+  one of a fresh setup (same names, same code size). Older files than the kit's only: see the README for one installed later.
+
 ## Fights played by the computer (2026-12-25)
 
 - With no input after the opening movie and the title, the game runs a demonstration fight: step 0x47, Goku against Pan,

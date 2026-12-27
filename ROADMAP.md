@@ -21,6 +21,8 @@
 - Release 0.3.2: the macOS kit built by GitHub, set up from the disc by clicks (4 minutes 21 seconds), an HD pack of 0.3.1 made again (Cancel
   and play, stopped halfway, then whole in 8 minutes 38 seconds), a fight in HD at 60 pictures a second. The Windows kit starts on GitHub's
   machine; nobody has played on Windows or Linux yet.
+- Release 0.3.3: the macOS kit built by GitHub, set up from the disc by clicks (95 seconds on an M6), the HD pack made and the game started
+  from the same launcher, 0.3.2 updated in its folder with saves, settings and mods kept, the texture filter switched during a fight.
 - Fresh recursive clone of the layout before 0.3.0, built with `--mode release`: starts and reaches the game (no fight played with it).
 
 ## Fails
