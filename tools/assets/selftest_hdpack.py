@@ -70,6 +70,14 @@ def corner():
     w = 24; big = hd.outline([int(x < 8 or y < 8) for y in range(w) for x in range(w)], w, w)
     assert all(bool(big[Y * w * 4 + X]) == (X < 32 or Y < 32) for Y in range(w * 4) for X in range(w * 4)), 'a square corner is rounded'
 
+def crossing():
+    """dots set crosswise: the drawn ones join, the empty ones stay round holes, and no pixel is alone (0.3.2 left a mesh of single pixels there)"""
+    w = 8; big = hd.outline([int((x + y) % 2) for y in range(w) for x in range(w)], w, w); W = w * 4; at = lambda x, y: bool(big[y * W + x])
+    for y in range(4, W - 4):
+        for x in range(4, W - 4): assert at(x, y) in (at(x - 1, y), at(x + 1, y)) and at(x, y) in (at(x, y - 1), at(x, y + 1)), 'a single pixel where dots cross'
+    for y in range(8, W - 8, 4):
+        for x in range(8, W - 8, 4): assert all(at(x + d, y + d) for d in (0, -1)), 'the drawn dots do not join'
+
 def moves(t, source, out, name):
     """in 0.1.0 the pack was in the player's own folder. An unchanged one goes away when the new pack is there; one with an added or
     changed picture, or that this tool did not make, stays as it is"""
@@ -165,7 +173,7 @@ def launcher(source, out, reference):
     assert 'cancelled' in say, 'closing stdin does not cancel'
 
 def main():
-    colours(); background(); sky(); damage(); outline(); corner()
+    colours(); background(); sky(); damage(); outline(); corner(); crossing()
     with tempfile.TemporaryDirectory() as t:
         img = bytes((x * 7 + y * 3) & 255 for y in range(16) for x in range(8))                # 16 x 16, 4 bits per pixel
         pal = struct.pack('<16H', *[0] + [0x8000 | k * 2114 for k in range(1, 16)])

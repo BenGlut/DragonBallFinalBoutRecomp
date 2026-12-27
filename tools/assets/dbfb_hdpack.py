@@ -22,7 +22,7 @@ Files read by psxrecomp: Hashes.ini + dbfb-texture-replacements/TTTTTTTT-*.png, 
 import sys, os, re, json, math, struct, zlib, argparse, hashlib, multiprocessing, operator, platform, shutil, subprocess, tempfile, threading, time, zipfile
 PAD = 8          # border repeated around a picture for the AI stage, cut off afterwards
 MODEL = 'realesr-animevideov3'
-VERSION = 5      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 6      # raise it when the pictures change: the launcher then makes the pack again
 IMAGES = 'dbfb-texture-replacements'
 AI_URL = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/'
 AI_ZIP = {       # size, SHA-256
@@ -210,8 +210,12 @@ def unpack(job):
 
 # ---- pass 1
 def scale2x(px, w, h, near, zone=None, cell=16):
-    """px: row-major values; near(a, b) true when two values look the same; zone(x, y): zone of a cell, zones do not mix"""
-    out = [0] * (w * h * 4); W = w * 2
+    """px: row-major values; near(a, b) true when two values look the same; zone(x, y): zone of a cell, zones do not mix.
+    Where four texels meet with two equal ones on each diagonal, both pairs would cut the corner of the other: a mesh of single pixels. There only
+    the pair that is over the other joins: what is drawn over what is empty, then the lighter one"""
+    out = [0] * (w * h * 4); W = w * 2; over = getattr(near, 'over', lambda a, b: a > b)
+    at = lambda x, y: px[min(max(y, 0), h - 1) * w + min(max(x, 0), w - 1)]
+    joins = lambda a, e, x, y: not near(at(x, y), e) or over(a, e)          # may a take the corner of e towards the texel x, y
     if zone:                                                     # a texel on the edge of its zone sees itself on the other side
         cols = (w + cell - 1) // cell; z = [[zone(x, y) for x in range(cols)] for y in range((h + cell - 1) // cell)]
         plain = scale2x(px, w, h, near); edge = set()
@@ -224,7 +228,7 @@ def scale2x(px, w, h, near, zone=None, cell=16):
             b, k, d, f = (px[q * w + p] if 0 <= p < w and 0 <= q < h and z[q // cell][p // cell] == v else e for p, q in ((x, y - 1), (x, y + 1), (x - 1, y), (x + 1, y)))
             c = [e] * 4
             if b != k and d != f and not near(b, k) and not near(d, f):
-                c = [d if near(d, b) else e, f if near(b, f) else e, d if near(d, k) else e, f if near(k, f) else e]
+                c = [a if near(a, q) and joins(a, e, x + i, y + n) else e for a, q, i, n in ((d, b, -1, -1), (f, b, 1, -1), (d, k, -1, 1), (f, k, 1, 1))]
             i = y * 2 * W + x * 2; plain[i], plain[i + 1], plain[i + W], plain[i + W + 1] = c
         return plain
     for y in range(h):
@@ -233,10 +237,10 @@ def scale2x(px, w, h, near, zone=None, cell=16):
             e = px[r + x]; b = px[up + x]; k = px[dn + x]; d = px[r + x - 1] if x else e; f = px[r + x + 1] if x < w - 1 else e
             e0 = e1 = e2 = e3 = e
             if b != k and d != f and not near(b, k) and not near(d, f):
-                if near(d, b): e0 = d
-                if near(b, f): e1 = f
-                if near(d, k): e2 = d
-                if near(k, f): e3 = f
+                if near(d, b) and joins(d, e, x - 1, y - 1): e0 = d
+                if near(b, f) and joins(f, e, x + 1, y - 1): e1 = f
+                if near(d, k) and joins(d, e, x - 1, y + 1): e2 = d
+                if near(k, f) and joins(f, e, x + 1, y + 1): e3 = f
             i = o + x * 2; out[i] = e0; out[i + 1] = e1; out[i + W] = e2; out[i + W + 1] = e3
     return out
 
@@ -253,6 +257,8 @@ def nearness(colour, tol=3.0):
             else: p, q = lab(p), lab(q); m = abs(p[0] - q[0]) * 2 + (abs(p[1] - q[1]) + abs(p[2] - q[2])) / 2 <= tol
             memo[k] = m
         return m
+    def light(v): c = colour(v); return (c != 0, lab(c)[0], v)
+    near.over = lambda a, b: light(a) > light(b)
     return near
 
 SOFT = .8                                             # how far the outline is smoothed, in texels (sigma)
