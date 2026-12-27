@@ -4,15 +4,17 @@ For macOS (Apple Silicon), Windows x64 and Linux x64.
 
 ## New in 0.3.3
 
-- **An HD pack you already have is made again, once: about 9 minutes on an Apple Silicon Mac, with 1 GB of free space.** To play at once with the old one, press **Cancel**, then **PLAY**.
+- **An HD pack you already have is made again, once: about 9 minutes on an M1, with 1 GB free.** To play at once, press **Cancel**, then **PLAY**.
 - **HD textures:** smooth edges on the fighters' names and the word "Meteor"; no more mesh of dots on see-through parts.
 - **With a texture filter on**, no more dark line round hills and trees.
 - **Play** starts the game right after the HD pack is made.
-- **Updating is simpler:** see below.
+- A new version can be unzipped over the old folder, see below.
 
 ## If you have an older version
 
-Keep a copy of `card1.mcd` and `card2.mcd` (in `saves`, or in `build-release/saves`). Unzip 0.3.3 over the old folder, open `Dragon_Ball_Final_Bout` and click **Generate & rebuild…**. Saves, settings and mods stay. If you moved or renamed the folder after its setup, use a new folder and copy your cards there.
+Keep a copy of your memory cards, `card1.mcd` and `card2.mcd` (in `saves` or `build-release/saves`). Unzip 0.3.3 over the old folder, open `Dragon_Ball_Final_Bout` and click **Generate & rebuild…**. Saves, settings and mods stay.
+
+**If you installed the older version on 27 December 2026 or later, unzip into a new folder instead**, set up again and copy your memory cards. The same if you moved or renamed the old folder.
 
 Recording of replays is now off: files in `saves/replays` may be deleted.
 
