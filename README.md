@@ -33,6 +33,10 @@
 |:---:|:---:|:---:|:---:|:---:|
 | **HD textures** | **High resolution** | **Original speed** | **2 players** | **No BIOS to find** |
 
+**Languages in the game:** 🇬🇧 English
+
+**The disc you need:** `Dragon Ball - Final Bout (Europe)`, reference SLES-03735. The reference is printed on the disc and on its box.
+
 </div>
 
 <p align="center">
