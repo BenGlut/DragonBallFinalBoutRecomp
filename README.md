@@ -35,6 +35,8 @@
 
 **Languages in the game:** 🇬🇧 English
 
+**The disc you need:** `Dragon Ball - Final Bout (Europe)`, reference SLES-03735. The reference is printed on the disc and on its box.
+
 </div>
 
 <p align="center">
