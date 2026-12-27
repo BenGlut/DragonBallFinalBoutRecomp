@@ -564,14 +564,6 @@ def from_model(src, dst, name, w, h, rows, own):
     with open(os.path.join(src + '-colours', name[:-4])) as f: want = {tuple(k): v for k, v in json.load(f)}
     b = [bytearray(p) for p in b]; keep_colour(b, W, o * W + o, w * 4, h * 4, want, own); return b, W
 
-def near_drawn(alpha, S):
-    """a mask (one number, 0xff for each pixel) of what is drawn and of 15 pixels round it. An empty pixel there keeps its colour: a texture
-    filter mixes it with the edge, and black gave a dark line round every hill and cloud. Further out black makes the files small"""
-    m = int.from_bytes(alpha.translate(bytes(1) + b'\xff' * 255), 'little'); full = (1 << len(alpha) * 8) - 1
-    for n in 1, 2, 4, 8:
-        m |= m << 8 * n | m >> 8 * n; m |= m << 8 * n * S | m >> 8 * n * S; m &= full
-    return m
-
 ALPHA = bytes((0, 255, 127)) + bytes(253)      # see outline(), 127 as in clear16()
 def ai_after(a):
     """one picture for each palette: pass 1 everywhere, pass 2 in the areas and tiles this palette is used in, with their outline. An
@@ -603,7 +595,7 @@ def ai_after(a):
                     s = (y * 4 + r + o) * W + o + x * 4; t = (ty * 4 + r) * S + tx * 4
                     for k in range(3): ch[k][t:t + cw * 4] = b[k][s:s + cw * 4]
                     s = ((y * 4 + r) * (W - 2 * o) + x * 4); ch[3][t:t + cw * 4] = edge[s:s + cw * 4].translate(ALPHA) if edge else b'\xff' * (cw * 4)
-        solid = near_drawn(ch[3], S)
+        solid = int.from_bytes(ch[3].translate(bytes(1) + b'\xff' * 255), 'little')
         rgba = bytearray(S * h * 16); rgba[3::4] = ch[3]
         for k in range(3): rgba[k::4] = (int.from_bytes(ch[k], 'little') & solid).to_bytes(len(ch[k]), 'little')
         png(os.path.join(out, '%08x-%08x.png' % (job['crc'], pal_crc(pal))), S, h * 4, bytes(rgba))
