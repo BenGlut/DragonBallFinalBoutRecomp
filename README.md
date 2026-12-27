@@ -33,6 +33,8 @@
 |:---:|:---:|:---:|:---:|:---:|
 | **HD textures** | **High resolution** | **Original speed** | **2 players** | **No BIOS to find** |
 
+**Languages in the game:** 🇬🇧 English
+
 </div>
 
 <p align="center">
