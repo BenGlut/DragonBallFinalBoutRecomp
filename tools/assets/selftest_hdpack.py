@@ -70,6 +70,14 @@ def corner():
     w = 24; big = hd.outline([int(x < 8 or y < 8) for y in range(w) for x in range(w)], w, w)
     assert all(bool(big[Y * w * 4 + X]) == (X < 32 or Y < 32) for Y in range(w * 4) for X in range(w * 4)), 'a square corner is rounded'
 
+def see_through():
+    """an opaque slope on a see-through box, an empty strip above: the line between the two parts has no step, and nothing opaque is beside the empty strip"""
+    w = 32; ink = lambda x, y: y > 12 + x // 4; big = hd.outline([0 if y < 4 else 1 if ink(x, y) else 0x8001 for y in range(w) for x in range(w)], w, w); W = w * 4
+    top = [next(y for y in range(W) if big[y * W + x] == 1) for x in range(16, W - 16)]
+    assert max(abs(p - q) for p, q in zip(top, top[1:])) <= 1, 'the line between a see-through and an opaque part keeps its steps: %r' % top
+    assert all(big[y * W + x] == (0 if y < 16 else 2) for y in range(40) for x in range(W)), 'the see-through part is not whole'
+    assert hd.outline([0x8001] * 16, 4, 4) == b'\2' * 256 and hd.outline([1] * 16, 4, 4) is None
+
 def crossing():
     """dots set crosswise: the drawn ones join, the empty ones stay round holes, and no pixel is alone (0.3.2 left a mesh of single pixels there)"""
     w = 8; big = hd.outline([int((x + y) % 2) for y in range(w) for x in range(w)], w, w); W = w * 4; at = lambda x, y: bool(big[y * W + x])
@@ -173,7 +181,7 @@ def launcher(source, out, reference):
     assert 'cancelled' in say, 'closing stdin does not cancel'
 
 def main():
-    colours(); background(); sky(); damage(); outline(); corner(); crossing()
+    colours(); background(); sky(); damage(); outline(); corner(); crossing(); see_through()
     with tempfile.TemporaryDirectory() as t:
         img = bytes((x * 7 + y * 3) & 255 for y in range(16) for x in range(8))                # 16 x 16, 4 bits per pixel
         pal = struct.pack('<16H', *[0] + [0x8000 | k * 2114 for k in range(1, 16)])

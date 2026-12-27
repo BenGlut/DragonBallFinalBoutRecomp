@@ -43,6 +43,9 @@ def c16(v):
     """15 bit colour -> RGBA the way the console widens it; 0 is transparent"""
     e = lambda c: c << 3 | c >> 2
     return bytes((e(v & 31), e(v >> 5 & 31), e(v >> 10 & 31), 255 if v else 0))
+def clear16(v):
+    """the same for a picture of the pack, whose transparency also says what is see-through (bit 15): 127, see write_ini()"""
+    c = c16(v); return c[:3] + b'\x7f' if v & 0x8000 else c
 
 # ---- disc
 def disc_files(path):
@@ -298,18 +301,18 @@ def smooth(solid, big, w, h):
                 for r in range(4): at = (y * 4 + r) * w * 4 + x * 4; big[at:at + 4] = b[r]
 
 def outline(col, w, h):
-    """one byte for each pixel at x4: 0 empty, 1 drawn, 2 drawn over an empty texel beside a see-through colour (bit 15). The framework reads that
-    bit from the original texel; an empty one has none, so the picture says it there with a transparency of 127."""
-    eq = lambda m, n: m == n; solid = [c != 0 for c in col]
-    if all(solid): return None
-    big = bytearray(scale2x(scale2x(solid, w, h, eq), w * 2, h * 2, eq))
-    smooth(solid, big, w, h)
-    if any(c & 0x8000 for c in col):
-        for i, c in enumerate(col):
-            x, y = i % w, i // w
-            if c or not any(col[r * w + q] & 0x8000 for r in range(max(y - 1, 0), min(y + 2, h)) for q in range(max(x - 1, 0), min(x + 2, w))): continue
-            for r in range(y * 4, y * 4 + 4): at = r * w * 4 + x * 4; big[at:at + 4] = big[at:at + 4].replace(b'\1', b'\2')
-    return big
+    """one byte for each pixel at x4: 0 empty, 1 drawn, 2 drawn and see-through (bit 15), or None when all of it is 1. The line between a see-through
+    and an opaque part is as smooth as the one round the drawing: the pack tells the framework to read both from our transparency"""
+    eq = lambda m, n: m == n; solid = [c != 0 for c in col]; firm = [c != 0 and not c & 0x8000 for c in col]
+    if all(firm): return None
+    def lines(on):
+        if all(on): return bytearray(b'\1') * (w * h * 16)
+        big = bytearray(scale2x(scale2x(on, w, h, eq), w * 2, h * 2, eq)); smooth(on, big, w, h); return big
+    drawn = lines(solid)
+    if firm == solid: return drawn
+    if not all(solid):                                    # an empty texel is on the side of its nearest drawn neighbour: only the line between the two parts counts
+        firm = spread(firm, [i for i, d in enumerate(solid) if not d], w, h)
+    firm = lines(firm); return bytearray(d and 2 - f for d, f in zip(drawn, firm))
 
 def spread(col, outside, w, h):
     """texels that belong to another drawing do as their nearest neighbour inside this one, so that no outline is drawn between the two"""
@@ -395,7 +398,7 @@ def make_plain(a):
     job, out = a; w, h, px, alpha = pass1(job)
     if not job['pals']: clear(px, w, kept_empty(unpack(job)[2], w, h))       # with a palette the game reads bit 15 from the enlarged picture
     # an index picture is opaque but for the outline: the live palette decides what else is transparent (colour 0x0000)
-    tab = {v: (bytes((v, 0, 0, 255)) if job['pals'] else c16(v)) for v in set(px)}
+    tab = {v: (bytes((v, 0, 0, 255)) if job['pals'] else clear16(v)) for v in set(px)}
     png(os.path.join(out, '%08x-%s.png' % (job['crc'], 'index' if job['pals'] else '00000000')), w * 4, h * 4, b''.join([tab[v] for v in px] if alpha is None else [tab[v] if d else bytes(4) for v, d in zip(px, alpha)]))
 
 # ---- pass 2
@@ -561,7 +564,7 @@ def from_model(src, dst, name, w, h, rows, own):
     with open(os.path.join(src + '-colours', name[:-4])) as f: want = {tuple(k): v for k, v in json.load(f)}
     b = [bytearray(p) for p in b]; keep_colour(b, W, o * W + o, w * 4, h * 4, want, own); return b, W
 
-ALPHA = bytes((0, 255, 127)) + bytes(253)      # see outline()
+ALPHA = bytes((0, 255, 127)) + bytes(253)      # see outline(), 127 as in clear16()
 def ai_after(a):
     """one picture for each palette: pass 1 everywhere, pass 2 in the areas and tiles this palette is used in, with their outline. An
     area or a background that came back damaged keeps pass 1. Returns the number of damaged ones"""
@@ -581,7 +584,7 @@ def ai_after(a):
     if not todo: return bad
     w, h, px, alpha = pass1(job); S = w * 4; o = PAD * 4
     for pal, parts in todo.items():
-        look = c16 if pal is None else (lambda v: c16(pal[v])); tab = {v: look(v) for v in set(px)}
+        look = clear16 if pal is None else (lambda v: clear16(pal[v])); tab = {v: look(v) for v in set(px)}
         if pal is None: q = b''.join([tab[v] for v in px]); ch = [bytearray(q[k::4]) for k in range(4)]
         else: raw = bytes(px); ch = [bytearray(raw.translate(bytes([tab[v][k] if v in tab else 0 for v in range(256)]))) for k in range(4)]
         if alpha: ch[3] = bytearray((int.from_bytes(ch[3], 'little') & int.from_bytes(alpha, 'little')).to_bytes(len(alpha), 'little'))
@@ -691,7 +694,8 @@ def untouched(folder):
 
 def write_ini(folder, passes, failed):
     with open(os.path.join(folder, 'Hashes.ini'), 'w') as f:
-        f.write('; Dragon Ball - Final Bout HD textures, made by dbfb_hdpack.py from your own disc\n; version=%d passes=%d%s\n' % (VERSION, passes, ' ai=failed' if failed else ''))
+        f.write('; Dragon Ball - Final Bout HD textures, made by dbfb_hdpack.py from your own disc\n; version=%d passes=%d%s\n'
+                '# the transparency of a picture says what is see-through; psxrecomp without this option reads it from the original dots\nblend = replacement\n' % (VERSION, passes, ' ai=failed' if failed else ''))
 
 def ai_tool(a, say):
     """(Real-ESRGAN or None, why not, worth another try)"""
