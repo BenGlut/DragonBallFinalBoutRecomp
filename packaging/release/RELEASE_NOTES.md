@@ -30,7 +30,7 @@ Tell us how it runs in the [issues](https://github.com/BenGlut/DragonBallFinalBo
 ## Known limits
 
 - 60 pictures: needs OpenGL and 4:3; otherwise the fight shows 50. Smoke, trails and lightning still move 25 times a second.
-- HD textures need OpenGL, an internal resolution of 4x or more, and about 680 MB. A save state made without them shows original pictures until the next fight. One made with the pack of 0.3.1 was not tried.
+- HD textures need OpenGL, an internal resolution of 4x or more, and about 680 MB. A save state made without them shows original pictures until the next fight. One made with the pack of 0.3.1 shows the new pack at once (tried on macOS).
 - Not tested: a whole tournament, the ending, the hidden characters, long sessions.
 
 Unofficial fan project. Keep the HD pack and the built game for yourself.
