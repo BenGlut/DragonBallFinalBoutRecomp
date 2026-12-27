@@ -22,6 +22,7 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 ### Known issues
 
 - With 60 pictures, smoke, trails and lightning still move 25 times a second.
+- A folder that was moved or renamed after its setup cannot be updated in place: unzip the new version into a new folder (see the README).
 
 ## 0.3.2 (2026-12-27)
 

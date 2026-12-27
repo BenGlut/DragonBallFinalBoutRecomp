@@ -166,6 +166,9 @@ or in **`build-release/saves`** if you changed settings in the setup window. For
 somewhere safe, unzip the new kit over the old folder and open `Dragon_Ball_Final_Bout`: it says that the folder holds an
 older version. Click **Generate & rebuild…** once more. Saves, settings, mods and the HD pack stay.
 
+If you moved or renamed the folder after its setup, unzip the new kit into a new folder instead, set it up, start the game
+once and quit. Then copy your two card files over the new ones, and `build-release/mods/texture-packs` to the same place.
+
 > [!TIP]
 > **macOS says the app "cannot be opened" or "is damaged"?** The download is not signed by Apple. In Terminal, run this once
 > on the folder you unzipped (adjust the path), then open the game again:
