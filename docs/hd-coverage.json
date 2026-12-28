@@ -1,6 +1,53 @@
 {
- "version": "0.3.2",
- "where": "macOS, OpenGL 4x, development build of the 0.3.0 kit (engine 1513ecec plus a counter). Fights by stage and the battle won: HD pack version 5, made at b504085, before the last fix of 0.3.2 (square corners), which changes no name; the other scenes: tool version 4. Both packs hold pictures with the same 1,073 names",
+ "version": "0.3.3",
+ "where": "macOS, OpenGL 4x. Fights by stage: GitHub's macOS kit of 0.3.3 (9653e7a) with the pack it made, version 6, draws really made in HD, 15 s on each stage. The other scenes were counted with 0.3.2's pack, version 5 or 4: all hold pictures with the same 1,073 names",
+ "counter": "matched_draws",
+ "compared": {
+  "fight, stage 0": [
+   607428,
+   607659
+  ],
+  "fight, stage 1": [
+   899901,
+   900131
+  ],
+  "fight, stage 2": [
+   752387,
+   752429
+  ],
+  "fight, stage 3": [
+   817446,
+   817620
+  ],
+  "fight, stage 4": [
+   881662,
+   881858
+  ],
+  "fight, stage 5": [
+   654799,
+   654967
+  ],
+  "fight, stage 6": [
+   835740,
+   835830
+  ],
+  "fight, stage 7": [
+   822005,
+   822141
+  ],
+  "fight, stage 8": [
+   535843,
+   535881
+  ],
+  "fight, stage 9": [
+   879884,
+   880110
+  ],
+  "fight, stage 10": [
+   505510,
+   505698
+  ]
+ },
  "scenes": {
   "start and intro": [
    7120,
@@ -31,48 +78,48 @@
    16820
   ],
   "fight, stage 0": [
-   157839,
-   157839
+   607428,
+   607659
   ],
   "fight, stage 1": [
-   161813,
-   161813
+   899901,
+   900131
   ],
   "fight, stage 2": [
-   184180,
-   184180
+   752387,
+   752429
   ],
   "fight, stage 3": [
-   121441,
-   121441
+   817446,
+   817620
   ],
   "fight, stage 4": [
-   192797,
-   192797
+   881662,
+   881858
   ],
   "fight, stage 5": [
-   128085,
-   128085
+   654799,
+   654967
   ],
   "fight, stage 6": [
-   185151,
-   185151
+   835740,
+   835830
   ],
   "fight, stage 7": [
-   193801,
-   193801
+   822005,
+   822141
   ],
   "fight, stage 8": [
-   109817,
-   109817
+   535843,
+   535881
   ],
   "fight, stage 9": [
-   188699,
-   188699
+   879884,
+   880110
   ],
   "fight, stage 10": [
-   124033,
-   124033
+   505510,
+   505698
   ],
   "character choice": [
    39504,

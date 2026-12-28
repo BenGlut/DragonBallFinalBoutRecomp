@@ -20,14 +20,14 @@ Recording of replays is now off: files in `saves/replays` may be deleted.
 
 ## What was tested, and where
 
-TO CHECK
+On our own Macs (M1, M4 and M6), with the macOS kit below. On the M1, at 4x with HD textures and 60 pictures: a fight on each of the 11 stages, full speed, no gap in the sound. Nobody has played on Windows or Linux yet; the Windows kit starts.
 
 | | macOS | Windows | Linux |
 |---|---|---|---|
 | Kit built, contents checked | Yes | Yes | Yes |
-| Set up from the disc, HD pack made, played | TO CHECK | **No** | **No** |
-| 0.3.2 updated in its folder | TO CHECK | **No** | **No** |
-| 60 pictures with HD textures | TO CHECK | **No** | **No** |
+| Set up from the disc, HD pack made, played | Yes | **No** | **No** |
+| 0.3.2 updated in its folder | Yes | **No** | **No** |
+| 60 pictures with HD textures | Yes | **No** | **No** |
 
 Tell us how it runs in the [issues](https://github.com/BenGlut/DragonBallFinalBoutRecomp/issues).
 

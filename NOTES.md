@@ -154,6 +154,9 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
 - With the filter on, the HD picture of an energy effect can come one or two pictures late.
 - Filter switched during a fight, computer slowed to 30 ms a step or more: the game's own textures show in places until the HD ones are back,
   5 steps after "on", 7 after "off". From then on every picture to the end (step 60) is the same bytes as in a run that never switched.
+- Speed on a MacBook M1, the same kit folder, 4x, HD and 60 pictures on, the real sound device at volume 0, 15 s of a fight on each of the
+  11 stages: 49.65 to 50.16 steps a second, no sound gap, 1.8 to 2.9 GB of memory (menu: 1.1 GB). HD count there: at least 99.96 % of the
+  textured draws. Filter on, the three slowest stages: 49.75 to 49.83, no gap.
 - New player: set up by clicks in 95 s, pack made and **PLAY** pressed in the same launcher, the game runs 276 s after the first click.
 - Update over a set-up 0.3.2 with a real pack: 1,082 files of the player (saves, settings, mods, pack) the same bytes, and the program is the
   one of a fresh setup (same names, same code size). Older files than the kit's only: see the README for one installed later.
