@@ -6,6 +6,8 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 
 ### Changed
 
+- HD textures: three large drawings (a sky with clouds and two character drawings) get both passes. The pack tool took them for
+  special effects and gave them the first pass only. The launcher makes the pack again once.
 - Engine updated. A disc of another pressing with the same game program is accepted by the setup window (not tried: we have one pressing).
 
 ## 0.3.3 (2026-12-28)

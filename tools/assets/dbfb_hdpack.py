@@ -22,7 +22,7 @@ Files read by psxrecomp: Hashes.ini + dbfb-texture-replacements/TTTTTTTT-*.png, 
 import sys, os, re, json, math, struct, zlib, argparse, hashlib, multiprocessing, operator, platform, shutil, subprocess, tempfile, threading, time, zipfile
 PAD = 8          # border repeated around a picture for the AI stage, cut off afterwards
 MODEL = 'realesr-animevideov3'
-VERSION = 6      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 7      # raise it when the pictures change: the launcher then makes the pack again
 IMAGES = 'dbfb-texture-replacements'
 AI_URL = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/'
 AI_ZIP = {       # size, SHA-256
@@ -172,7 +172,7 @@ def collect(path):
             found = list(tims(d))
             for t in found:
                 n = {0: 16, 1: 256, 2: 0}[t['mode']]; crc = zlib.crc32(t['img'])
-                j = jobs.setdefault((crc, t['mode']), dict(crc=crc, mode=t['mode'], w=t['w'], h=t['h'], img=t['img'], pals=[], cells={}, part={}, scenes=[], effect=(t['x'], t['y'], t['h']) == (512, 0, 256)))
+                j = jobs.setdefault((crc, t['mode']), dict(crc=crc, mode=t['mode'], w=t['w'], h=t['h'], img=t['img'], pals=[], cells={}, part={}, scenes=[], effect=t['mode'] == 0 and (t['x'], t['y'], t['h']) == (512, 0, 256)))   # 8 bit pictures loaded there are whole drawings
                 for q in range(0, len(t['clut']) - n + 1, n) if n else ():
                     if t['clut'][q:q + n] not in j['pals'] and any(t['clut'][q:q + n]): j['pals'].append(t['clut'][q:q + n])
                 if t['mode'] == 0 and t['x'] == 640 and d is not b:   # a character's skin or a stage
