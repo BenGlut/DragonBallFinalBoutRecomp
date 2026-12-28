@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/readme/hero.webp" alt="Super Vegeta gathers his energy in front of Cell, then they trade blows. A line moves across the picture: original textures on its left, DualPass HD textures on its right" width="760">
+  <img src="docs/readme/hero.webp" alt="Trunks and Goku trade blows and energy attacks. A line moves across the picture: original textures on its left, DualPass HD textures on its right" width="760">
 </p>
 
 <p align="center"><sub>Recorded from this port. Left of the line: the original textures. Right: <b>DualPass HD</b>, made from your own disc.</sub></p>
@@ -91,7 +91,7 @@
 | | | |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/title.jpg" alt="The title screen"> | <img src="docs/screenshots/menu.jpg" alt="The main menu"> | <img src="docs/screenshots/character-select.jpg" alt="The character select screen"> |
-| <img src="docs/screenshots/pan-boo.jpg" alt="Pan powers up in front of Boo"> | <img src="docs/screenshots/trunks-gohan.jpg" alt="Trunks fires an energy beam at Gohan"> | <img src="docs/screenshots/goku-cell.jpg" alt="Young Goku and Cell exchange energy attacks"> |
+| <img src="docs/screenshots/trunks-goku-energy.jpg" alt="Goku gathers his energy in front of Trunks"> | <img src="docs/screenshots/trunks-goku-finisher.jpg" alt="Goku fires a finishing blast at Trunks"> | <img src="docs/screenshots/vegeta-cell.jpg" alt="Vegeta strikes Cell"> |
 
 ## What works
 
