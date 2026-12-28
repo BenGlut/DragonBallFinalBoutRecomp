@@ -6,9 +6,11 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 
 ### Changed
 
-- HD textures: three large drawings (a sky with clouds and two drawings of fighters) get both passes. The pack tool took them for
-  special effects and gave them the first pass only. The launcher makes the pack again, once.
-- Engine updated. With HD textures on, it does less work for each thing it draws.
+- HD textures: the sky of the title screen and the drawing behind the Options screen get both passes, as does an older copy of that
+  drawing on the disc, met on no screen visited. The pack tool took all three for special effects and gave them the first pass only.
+  The launcher makes the pack again, once.
+- Engine updated. With HD textures on, it no longer goes through every texture it tracks for each thing it draws. On this game that
+  is not visible: the main thread took 35-36 % of a core before and 36 % after (Mac M4).
 - A disc of another pressing with the same game program is accepted by the setup window (not tried: we have one pressing).
 
 ## 0.3.3 (2026-12-28)

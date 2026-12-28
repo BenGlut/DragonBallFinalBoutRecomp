@@ -2,30 +2,29 @@ For macOS (Apple Silicon), Windows x64 and Linux x64.
 
 **No game code, no disc.** Choose your own European disc (SLES-03735, CUE/BIN), and the kit builds the game. [**How to install and play**](https://github.com/BenGlut/DragonBallFinalBoutRecomp#play-in-four-steps)
 
-## New in 0.3.3
+## New in 0.3.4
 
-- **An HD pack you already have is made again, once: about 9 minutes on an M1, 1 GB free.** To play at once, press **Cancel**, then **PLAY**.
-- **HD textures:** smooth edges on the fighters' names and the word "Meteor"; no more mesh of dots on see-through parts.
-- **With a texture filter on**, no more dark line round hills and trees.
-- **Play** starts the game right after the HD pack is made.
+- **HD textures:** the sky of the title screen and the drawing behind the Options screen now get both HD passes, like the other drawings.
+- **An HD pack you already have is made again, once: about 5 minutes on a Mac M4, 9 on an M1, 1 GB free.** To play at once, press **Cancel**, then **PLAY**.
 
 ## If you have an older version
 
-Copy your memory cards (`card1.mcd`, `card2.mcd`, in `saves` or `build-release/saves`). Unzip 0.3.3 over the old folder, open `Dragon_Ball_Final_Bout` and click **Generate & rebuild…**. Saves, settings, mods stay.
+Copy your memory cards (`card1.mcd`, `card2.mcd`, in `saves` or `build-release/saves`).
 
-**If you installed the older version on 27 December 2026 or later, unzip into a new folder instead**, set up again and copy your memory cards. The same if you moved or renamed it.
+**From 0.3.3:** unzip 0.3.4 over the old folder, open `Dragon_Ball_Final_Bout` and click **Generate & rebuild…**. Saves, settings, mods stay.
 
-Files in `saves/replays` may be deleted: replays are now off.
+**From 0.3.2 or older, or if you moved or renamed the folder:** unzip into a new folder, set up again and copy your memory cards.
 
 ## What was tested, and where
 
-On our Macs. M1, 4x, HD textures, 60 pictures: 15 seconds of fight on each of the 11 stages at full speed, no sound gap. The Windows kit starts.
+On a Mac M4, 4x, HD textures: set up from the zip; a 0.3.3 folder updated (settings, memory card and save state kept); 25 seconds of fight on each of the 11 stages at the game's full speed (PAL), with no sound gap. The Windows kit starts.
 
 | | macOS | Windows | Linux |
 |---|---|---|---|
 | Set up, HD pack made, played | Yes | **No** | **No** |
-| 0.3.2 updated | Yes | **No** | **No** |
-| 60 pictures, HD | Yes | **No** | **No** |
+| 0.3.3 updated | Yes | **No** | **No** |
+
+Not tried again in 0.3.4: 60 pictures.
 
 Tell us how it runs in the [issues](https://github.com/BenGlut/DragonBallFinalBoutRecomp/issues).
 
@@ -33,7 +32,7 @@ Tell us how it runs in the [issues](https://github.com/BenGlut/DragonBallFinalBo
 
 - 60 pictures: OpenGL and 4:3 only. Smoke, trails and lightning move 25 times a second.
 - HD textures: OpenGL, internal resolution 4x or more, 680 MB of disk.
-- Two short sound gaps when the first fight loads (12 of 12 runs), as 0.3.2.
+- Two short sound gaps when the first fight loads (12 of 12 runs of 0.3.3; not counted again).
 - Not tested: a whole tournament, the ending, the hidden characters, long sessions.
 
 Unofficial fan project. Do not share the HD pack or the built game.
