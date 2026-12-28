@@ -161,9 +161,9 @@
   "not counted: the ending, because these runs do not play that far"
  ],
  "passes": {
-  "both": 883,
+  "both": 886,
   "first_only": 190,
   "original": 0,
-  "why": "Both passes: the 883 colour pictures, one for each palette a texture is used with. First pass only: the 190 index pictures, one for each of the disc's 190 textures, used when the game shows colours that are not a palette of the disc; the second pass works on colours and cannot be applied to indices. For 17 of the 190 textures (sparks and auras) there is no colour picture at all: a choice of the pack tool, not yet compared on a sheet."
+  "why": "Both passes: the 886 colour pictures, one for each palette a texture is used with. First pass only: the 190 index pictures, one for each of the 190 textures of the disc, used when the game shows colours that are not a palette of the disc; they hold palette numbers, and the second pass works on colours. 14 effect textures have no colour picture: 13 hold dithered flames, where the second pass draws crosses, beside smooth rings, and the tool knows no rectangles for effects; in the 14th, one of the three palettes looked at came back damaged from the second pass."
  }
 }
