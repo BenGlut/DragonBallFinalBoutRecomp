@@ -34,7 +34,7 @@ Tell us how it runs in the [issues](https://github.com/BenGlut/DragonBallFinalBo
 ## Known limits
 
 - 60 pictures: OpenGL and 4:3 only. Smoke, trails and lightning move 25 times a second.
-- HD textures: OpenGL, internal resolution 4x or more, 680 MB of disk.
+- HD textures: OpenGL, internal resolution 4x or more, 680 MB of disk, up to 3.2 GB of memory.
 - Two short sound gaps when the first fight loads (12 of 12 runs of 0.3.3; not counted again).
 - Not tested: a whole tournament, the ending, the hidden characters.
 
