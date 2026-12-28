@@ -4,7 +4,7 @@ For macOS (Apple Silicon), Windows x64 and Linux x64.
 
 ## New in 0.3.3
 
-- **An HD pack you already have is made again, once: about 9 minutes on an M1, with 1 GB free.** To play at once, press **Cancel**, then **PLAY**.
+- **An HD pack you already have is made again, once: about 9 minutes on an M1, 1 GB free.** To play at once, press **Cancel**, then **PLAY**.
 - **HD textures:** smooth edges on the fighters' names and the word "Meteor"; no more mesh of dots on see-through parts.
 - **With a texture filter on**, no more dark line round hills and trees.
 - **Play** starts the game right after the HD pack is made.
@@ -31,7 +31,7 @@ Tell us how it runs in the [issues](https://github.com/BenGlut/DragonBallFinalBo
 
 ## Known limits
 
-- 60 pictures: OpenGL and 4:3 only. Smoke, trails and lightning still move 25 times a second.
+- 60 pictures: OpenGL and 4:3 only. Smoke, trails and lightning move 25 times a second.
 - HD textures: OpenGL, internal resolution 4x or more, 680 MB of disk.
 - A short sound gap or two when the first fight loads, as in 0.3.2.
 - Not tested: a whole tournament, the ending, the hidden characters, long sessions.
