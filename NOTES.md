@@ -157,6 +157,11 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
 - Speed on a MacBook M1, the same kit folder, 4x, HD and 60 pictures on, the real sound device at volume 0, 15 s of a fight on each of the
   11 stages: 49.65 to 50.16 steps a second, no sound gap, 1.8 to 2.9 GB of memory (menu: 1.1 GB). HD count there: at least 99.96 % of the
   textured draws. Filter on, the three slowest stages: 49.75 to 49.83, no gap.
+- First fight after power-on, 10 s from its loading, three times each on the M1: two short sound gaps in every run, 0.3.2 and 0.3.3, filter
+  off and on; none in the 10 s after. Not new, cause not looked for yet. The longest wait between two steps there: 0.20 to 0.31 s
+  without the filter in 0.3.3, 0.39 to 0.48 s with it (0.3.2: 0.18 to 0.25 s and 0.25 to 0.30 s).
+- Turning the filter on in the middle of a fight gives one or two gaps and a wait of up to 0.33 s. Only a debug command does that: the kit has
+  no key for it, a player chooses the filter before the game starts.
 - New player: set up by clicks in 95 s, pack made and **PLAY** pressed in the same launcher, the game runs 276 s after the first click.
 - Update over a set-up 0.3.2 with a real pack: 1,082 files of the player (saves, settings, mods, pack) the same bytes, and the program is the
   one of a fresh setup (same names, same code size). Older files than the kit's only: see the README for one installed later.

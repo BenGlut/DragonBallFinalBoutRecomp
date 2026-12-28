@@ -22,6 +22,7 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 ### Known issues
 
 - With 60 pictures, smoke, trails and lightning still move 25 times a second.
+- One or two short sound gaps while the first fight loads, as in 0.3.2.
 - An older version installed on 27 December 2026 or later, or a folder moved or renamed after its setup, is not updated in place:
   unzip the new version into a new folder (see the README).
 
