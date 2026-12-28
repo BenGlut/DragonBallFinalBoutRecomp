@@ -22,7 +22,8 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 ### Known issues
 
 - With 60 pictures, smoke, trails and lightning still move 25 times a second.
-- One or two short sound gaps while the first fight loads, as in 0.3.2.
+- Two short sound gaps while the first fight loads: in 12 of 12 runs on a MacBook M1, 0.3.2 too, with the texture filter off or on. The
+  longest wait between two steps there is 0.2 to 0.5 s.
 - An older version installed on 27 December 2026 or later, or a folder moved or renamed after its setup, is not updated in place:
   unzip the new version into a new folder (see the README).
 

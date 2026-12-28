@@ -11,7 +11,7 @@ For macOS (Apple Silicon), Windows x64 and Linux x64.
 
 ## If you have an older version
 
-Copy your memory cards (`card1.mcd`, `card2.mcd`, in `saves` or `build-release/saves`). Unzip 0.3.3 over the old folder, open `Dragon_Ball_Final_Bout` and click **Generate & rebuild…**. Saves, settings and mods stay.
+Copy your memory cards (`card1.mcd`, `card2.mcd`, in `saves` or `build-release/saves`). Unzip 0.3.3 over the old folder, open `Dragon_Ball_Final_Bout` and click **Generate & rebuild…**. Saves, settings, mods stay.
 
 **If you installed the older version on 27 December 2026 or later, unzip into a new folder instead**, set up again and copy your memory cards. The same if you moved or renamed it.
 
@@ -33,7 +33,7 @@ Tell us how it runs in the [issues](https://github.com/BenGlut/DragonBallFinalBo
 
 - 60 pictures: OpenGL and 4:3 only. Smoke, trails and lightning move 25 times a second.
 - HD textures: OpenGL, internal resolution 4x or more, 680 MB of disk.
-- A short sound gap or two when the first fight loads, as in 0.3.2.
+- Two short sound gaps when the first fight loads (12 of 12 runs), as 0.3.2.
 - Not tested: a whole tournament, the ending, the hidden characters, long sessions.
 
 Unofficial fan project. Do not share the HD pack or the built game.
