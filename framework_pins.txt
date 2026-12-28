@@ -1,4 +1,4 @@
-psxrecomp=b3d1cc4f (b3d1cc4f8e06281d29a51a93af6cdd42eac48bd9) BenGlut/psxrecomp next-fb-034 = kit-common-next 63ee6e9c + one commit: no dark line at an edge when a texture filter is on
+psxrecomp=2830ef1e (2830ef1eb7e8036cca6cd1a3aa6d4946f77d903a) BenGlut/psxrecomp kit-common-next-edge = kit-common-next 63ee6e9c + the repair of the dark line at an edge when a texture filter is on
 recomp-ui=c40e9d5 (c40e9d59d172b690ccc05fec3c3f59acc91ba279) BenGlut/recomp-ui micro-machines-v3-kit = upstream 298a4c5 + 1 commit
 recomp-net=c28e239 (c28e2391e2f2cb639c08b2ff24bb030248b8cd4f)
 retcomm-rbengine=28a2a47 (28a2a472986a7d692d0378a22e756b0936413507)
