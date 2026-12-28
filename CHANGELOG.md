@@ -2,6 +2,13 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.3.5 (not released)
+
+### Changed
+
+- A disc of another pressing with the same game program is accepted by the setup window (not tried: we have one pressing).
+- Engine updated.
+
 ## 0.3.4 (2026-12-28)
 
 ### Changed
