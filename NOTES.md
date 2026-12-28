@@ -139,6 +139,7 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
   and leaves no tool at work; everything killed 100 s into the work leaves the old pack byte for byte; the next start makes the new one in
   518 s, the same bytes as in the development build. Old pack and work together took 1,590 MB at most, 944 MB more than before.
 - The same kit, 1080p, both switches on, a fight played by the computer, 10 s: 60 pictures shown a second (each one new, no sound gap), 2.3 to 2.4 GB of memory. The public 0.3.1 on the same day: 60, 2.3 to 2.4 GB.
+  (Taken before the setup was checked for its overlay tools; not re-measured. The 0.3.3 figures below are another measure, at 4x.)
 - Still stepped: a border between an opaque and a see-through part (names, "Meteor"). Neither side is empty, and the engine reads bit 15 from
   the original texel. In places of single dots set crosswise (right side of the moon) a mesh of small dots stays.
 
@@ -157,6 +158,9 @@ character select, VS screen, then step 4 for the fight and step 2 for the next o
 - Speed on a MacBook M1, the same kit folder, 4x, HD and 60 pictures on, the real sound device at volume 0, 15 s of a fight on each of the
   11 stages: 49.65 to 50.16 steps a second, no sound gap, 1.8 to 2.9 GB of memory (menu: 1.1 GB). HD count there: at least 99.96 % of the
   textured draws. Filter on, the three slowest stages: 49.75 to 49.83, no gap.
+- Passes of the pack (version 6): 883 colour pictures have both passes of DualPass HD; the 190 index pictures, used when the game shows colours
+  that are not a palette of the disc, have the first only. 17 of the 190 textures of the disc (sparks, auras) have no colour picture: a choice of
+  the tool not yet compared on a sheet.
 - First fight after power-on, 10 s from its loading, three times each on the M1: two short sound gaps in every run, 0.3.2 and 0.3.3, filter
   off and on; none in the 10 s after. Not new, cause not looked for yet. The longest wait between two steps there: 0.20 to 0.31 s
   without the filter in 0.3.3, 0.39 to 0.48 s with it (0.3.2: 0.18 to 0.25 s and 0.25 to 0.30 s).
