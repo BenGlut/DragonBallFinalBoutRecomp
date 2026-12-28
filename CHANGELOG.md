@@ -11,7 +11,7 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
   The launcher makes the pack again, once.
 - An update compiles everything again (about as long as the first setup), so that nothing of the older version stays in the game.
 - Engine updated. With HD textures on, it no longer goes through every texture it tracks for each thing it draws. On this game that
-  is not visible: the main thread took 35-36 % of a core before and 36 % after (Mac M4).
+  is not visible: with 60 pictures on, the main thread took 35-36 % of a core before and 36 % after (Mac M4).
 
 ## 0.3.3 (2026-12-28)
 
