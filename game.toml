@@ -18,8 +18,6 @@ out_dir = "disc"
 bin_name = "Dragon Ball - Final Bout (Europe).bin"
 cue_name = "Dragon Ball - Final Bout (Europe).cue"
 boot_exe = "SLES_037.35"
-# another pressing of the disc with the same game program is accepted
-known_boot_sha256 = ["9ed186dd13132eb76ae87cbc70de37ee2ef99642b41a36440277385ea8f9b5da"]
 known_sizes = [162137472]
 known_md5 = [
   "89022642b1435d3e3193484449065a93",
