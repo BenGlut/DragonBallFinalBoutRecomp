@@ -9,6 +9,7 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 - HD textures: the sky of the title screen and the drawing behind the Options screen get both passes, as does an older copy of that
   drawing on the disc, met on no screen visited. The pack tool took all three for special effects and gave them the first pass only.
   The launcher makes the pack again, once.
+- An update compiles everything again (about as long as the first setup), so that nothing of the older version stays in the game.
 - Engine updated. With HD textures on, it no longer goes through every texture it tracks for each thing it draws. On this game that
   is not visible: the main thread took 35-36 % of a core before and 36 % after (Mac M4).
 
