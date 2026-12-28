@@ -9,6 +9,11 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 - A disc of another pressing with the same game program is accepted by the setup window (not tried: we have one pressing).
 - Engine updated.
 
+### Known issues
+
+- The two short sound gaps while the first fight loads are still there (MacBook M1: 9 of 9 runs, with 0.3.4, with 0.3.5 and with a smaller
+  graphics memory for HD). They come with the HD textures: 0 gaps in 4 of 4 runs without them; 60 pictures on or off changes nothing.
+
 ## 0.3.4 (2026-12-28)
 
 ### Changed
