@@ -288,6 +288,11 @@ was not looked for. In the same day's update proof, stage 6 alone in its 11-stag
 the end of each fight shows both fighters up in fights 2 to 7 (840 s, 14 minutes); in fight 1 one fighter was down and the time of the knockout
 is not known, so it is not counted. Sound was heard in every 10-second window.
 
+**Video options of 0.3.6 (rule C23), and blinking.** 0.3.6 kit, OpenGL 4x, one paused moment of a fight: texture filter, dithering, HD textures
+off and internal resolution (1x) each change the picture, and setting everything back gives the same bytes. Software renderer: 49.74 steps a
+second, no sound gap. No blinking from the HD textures at two moments of one fight (pictures with HD on and off flip alike). The pictures
+were looked at.
+
 **Edge repair against kit-common-next-4 (2026-12-29, Mac mini M6).** Our empty-edge scene on c0a9650d without the repair d211657d still
 draws the dark line with the bilinear filter (darkest 144 and 135; `gl_hd_texture_pack_test` fails, the 11 other engine tests pass). With the
 repair all 12 pass. The repair stays.
