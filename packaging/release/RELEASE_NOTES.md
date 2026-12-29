@@ -22,7 +22,7 @@ On a Mac mini M6, 4x, HD textures:
 - Fights on all 11 stages at the game's full speed (PAL), with no sound gap.
 - No blinking from the HD textures in one fight.
 - The video options work; the software renderer runs at full speed.
-- 20 minutes of fights in one session on 7 stages: full speed, no sound gap.
+- One 20-minute session on 7 stages, with at least 14 minutes of real fighting: full speed, no sound gap.
 
 Updates from 0.3.3 and 0.3.4: not tried with this version.
 

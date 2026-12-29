@@ -284,6 +284,10 @@ SOAK: 20.2 min, 7 fights, 16.5 min measured in fights, slowest 10 s window 49.66
 The highest memory is 3,587 MB, against 3,168 MB for 0.3.5 in the same test (the seventh fight, stage 6, in both). One run of each: the cause
 was not looked for. In the same day's update proof, stage 6 alone in its 11-stage run stayed at 3,181 MB.
 
+**How much of it was play (rule C98).** 16.5 of the 20.2 minutes were measured in a fight, both fighters driven by the computer. The picture at
+the end of each fight shows both fighters up in fights 2 to 7 (840 s, 14 minutes); in fight 1 one fighter was down and the time of the knockout
+is not known, so it is not counted. Sound was heard in every 10-second window.
+
 **Edge repair against kit-common-next-4 (2026-12-29, Mac mini M6).** Our empty-edge scene on c0a9650d without the repair d211657d still
 draws the dark line with the bilinear filter (darkest 144 and 135; `gl_hd_texture_pack_test` fails, the 11 other engine tests pass). With the
 repair all 12 pass. The repair stays.
