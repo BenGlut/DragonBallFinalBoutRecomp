@@ -2,6 +2,13 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.3.6 (2026-12-29)
+
+### Changed
+
+- Engine updated to the newer common engine of our ports. For HD textures: a picture drawn over after it was sent is no longer shown in
+  HD, and with a texture filter on, empty parts of a picture no longer weigh on its edges.
+
 ## 0.3.5 (2026-12-29)
 
 ### Changed
