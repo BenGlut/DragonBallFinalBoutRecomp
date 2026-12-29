@@ -264,3 +264,26 @@ fight  6 stage  5: 150 s measured, slowest 49.71 steps/s, sound gaps 0, memory 1
 fight  7 stage  6:  90 s measured, slowest 49.72 steps/s, sound gaps 0, memory 3168 MB
 SOAK: 20.2 min, 7 fights, 16.5 min measured in fights, slowest 10 s window 49.71 steps/s, sound gaps 0 in fights and 0 over the whole session (loads between fights included), memory first 908, highest 3168, last 3168 MB, HD 13606477 drawn of 13608028 matched
 ```
+
+## Long test of 0.3.6 (2026-12-29, Mac mini M6)
+
+The same test as for 0.3.5, on the Mac kit of 0.3.6 updated over 0.3.5 (engine 615b3ee8). Same thresholds, written before the run.
+
+```
+soak: memory in the menu 952 MB
+fight  1 stage  0: 150 s measured, slowest 49.72 steps/s, sound gaps 0, memory 2496 MB
+fight  2 stage  1: 150 s measured, slowest 49.72 steps/s, sound gaps 0, memory 2321 MB
+fight  3 stage  2: 150 s measured, slowest 49.71 steps/s, sound gaps 0, memory 2044 MB
+fight  4 stage  3: 150 s measured, slowest 49.71 steps/s, sound gaps 0, memory 1959 MB
+fight  5 stage  4: 150 s measured, slowest 49.66 steps/s, sound gaps 0, memory 2124 MB
+fight  6 stage  5: 150 s measured, slowest 49.72 steps/s, sound gaps 0, memory 1867 MB
+fight  7 stage  6:  90 s measured, slowest 49.72 steps/s, sound gaps 0, memory 3587 MB
+SOAK: 20.2 min, 7 fights, 16.5 min measured in fights, slowest 10 s window 49.66 steps/s, sound gaps 0 in fights and 0 over the whole session (loads between fights included), memory first 952, highest 3587, last 3587 MB, HD 13890218 drawn of 13891653 matched
+```
+
+The highest memory is 3,587 MB, against 3,168 MB for 0.3.5 in the same test (the seventh fight, stage 6, in both). One run of each: the cause
+was not looked for. In the same day's update proof, stage 6 alone in its 11-stage run stayed at 3,181 MB.
+
+**Edge repair against kit-common-next-4 (2026-12-29, Mac mini M6).** Our empty-edge scene on c0a9650d without the repair d211657d still
+draws the dark line with the bilinear filter (darkest 144 and 135; `gl_hd_texture_pack_test` fails, the 11 other engine tests pass). With the
+repair all 12 pass. The repair stays.
