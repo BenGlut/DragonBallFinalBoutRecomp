@@ -1,153 +1,209 @@
 {
- "version": "0.3.5",
- "where": "Same pictures as 0.3.4 (same tool, same pack version 7), not counted again. 0.3.4: macOS, OpenGL 4x. Fights by stage: GitHub's macOS kit of 0.3.4 (8e1831d), set up over 0.3.3 on a Mac M4, with the pack it made, version 7 (1,076 pictures), draws really made in HD, 25 s on each stage. The other scenes were counted with 0.3.2's pack, version 5 or 4: the same picture names; version 7 adds a colour picture for three drawings",
- "counter": "matched_draws",
+ "version": "0.3.6",
+ "where": "Counted again with this version, on a Mac mini M6, OpenGL 4x: the macOS kit of 0.3.6 (d204436, engine 615b3ee8) set up from the zip as a player does, with the pack it made, version 7 (1,076 pictures), draws really made in HD. Every scene in this file was counted on that kit. Fights by stage under 'compared': 25 s on each stage, on the kit updated from 0.3.5",
+ "counter": "applied_draws",
  "compared": {
+  "start and intro": [
+   7084,
+   7090
+  ],
+  "demonstration fight": [
+   1003843,
+   1004043
+  ],
+  "menu, tournament": [
+   11350,
+   11350
+  ],
+  "title and main menu": [
+   4774,
+   4774
+  ],
+  "menu, battle: characters": [
+   13592,
+   13592
+  ],
+  "menu, build-up": [
+   23134,
+   23134
+  ],
+  "menu, options": [
+   16818,
+   16818
+  ],
   "fight, stage 0": [
-   842321,
-   842552
+   934172,
+   934320
   ],
   "fight, stage 1": [
-   1427453,
-   1427717
+   1241495,
+   1241922
   ],
   "fight, stage 2": [
-   1363565,
-   1363767
+   1172370,
+   1172695
   ],
   "fight, stage 3": [
-   966296,
-   966466
+   708184,
+   708252
   ],
   "fight, stage 4": [
-   1473813,
-   1474013
+   1280815,
+   1281088
   ],
   "fight, stage 5": [
-   1020327,
-   1020527
+   849695,
+   850036
   ],
   "fight, stage 6": [
-   1483205,
-   1483385
+   1289387,
+   1289676
   ],
   "fight, stage 7": [
-   1451483,
-   1451756
+   1268310,
+   1268714
   ],
   "fight, stage 8": [
-   842674,
-   842852
+   934229,
+   934301
   ],
   "fight, stage 9": [
-   1324702,
-   1324870
+   1340503,
+   1340809
   ],
   "fight, stage 10": [
-   923471,
-   923671
+   769646,
+   769919
+  ],
+  "character choice": [
+   31098,
+   31316
+  ],
+  "fight lost: ready, K.O., continue, game over": [
+   2558558,
+   2559753
+  ],
+  "tournament: stage, characters, entry, table, fight 1": [
+   170886,
+   171042
+  ],
+  "memory card screen": [
+   182504,
+   182602
+  ],
+  "fight against the computer, not finished": [
+   3367078,
+   3367252
+  ],
+  "build-up: choice, fight won, level up, save": [
+   3641576,
+   3642011
+  ],
+  "battle against the computer, won": [
+   1421660,
+   1422038
   ]
  },
  "scenes": {
   "start and intro": [
-   7120,
-   7232
+   7084,
+   7202
   ],
   "demonstration fight": [
-   1004013,
-   1004013
+   1003843,
+   1004043
   ],
   "menu, tournament": [
-   11362,
-   11362
+   11350,
+   11350
   ],
   "title and main menu": [
-   4788,
-   4788
+   4774,
+   4774
   ],
   "menu, battle: characters": [
-   13562,
-   13562
+   13592,
+   13592
   ],
   "menu, build-up": [
-   23306,
-   23306
+   23134,
+   23134
   ],
   "menu, options": [
-   16820,
-   16820
+   16818,
+   16818
   ],
   "fight, stage 0": [
-   842321,
-   842552
+   129608,
+   129734
   ],
   "fight, stage 1": [
-   1427453,
-   1427717
+   175163,
+   175359
   ],
   "fight, stage 2": [
-   1363565,
-   1363767
+   161723,
+   161833
   ],
   "fight, stage 3": [
-   966296,
-   966466
+   187870,
+   187946
   ],
   "fight, stage 4": [
-   1473813,
-   1474013
+   173140,
+   173290
   ],
   "fight, stage 5": [
-   1020327,
-   1020527
+   128085,
+   128161
   ],
   "fight, stage 6": [
-   1483205,
-   1483385
+   168044,
+   168164
   ],
   "fight, stage 7": [
-   1451483,
-   1451756
+   152924,
+   153032
   ],
   "fight, stage 8": [
-   842674,
-   842852
+   129694,
+   129830
   ],
   "fight, stage 9": [
-   1324702,
-   1324870
+   165412,
+   165522
   ],
   "fight, stage 10": [
-   923471,
-   923671
+   121562,
+   121638
   ],
   "character choice": [
-   39504,
-   39504
+   31098,
+   31316
   ],
   "fight lost: ready, K.O., continue, game over": [
-   701950,
-   701950
+   2558558,
+   2559753
   ],
   "tournament: stage, characters, entry, table, fight 1": [
-   171080,
-   171084
+   170886,
+   171042
   ],
   "memory card screen": [
-   182842,
-   182842
+   182504,
+   182602
   ],
   "fight against the computer, not finished": [
-   3939047,
-   3939047
+   3367078,
+   3367252
   ],
   "build-up: choice, fight won, level up, save": [
-   1136790,
-   1136790
+   3641576,
+   3642011
   ],
   "battle against the computer, won": [
-   3390082,
-   3390082
+   1421660,
+   1422038
   ]
  },
  "files": {
@@ -159,11 +215,5 @@
   "films (.STR): moving pictures, not textures",
   "Bandai logo at the start: for some pictures the game also draws a black area behind it, read from what a film left in video memory; it is not a picture of the disc",
   "not counted: the ending, because these runs do not play that far"
- ],
- "passes": {
-  "both": 886,
-  "first_only": 190,
-  "original": 0,
-  "why": "Both passes: the 886 colour pictures, one for each palette a texture is used with. First pass only: the 190 index pictures, one for each of the 190 textures of the disc, used when the game shows colours that are not a palette of the disc; they hold palette numbers, and the second pass works on colours. 14 effect textures have no colour picture: 13 hold dithered flames, where the second pass draws crosses, beside smooth rings, and the tool knows no rectangles for effects; in the 14th, one of the three palettes looked at came back damaged from the second pass."
- }
+ ]
 }

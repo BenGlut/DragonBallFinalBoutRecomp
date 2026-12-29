@@ -287,3 +287,8 @@ was not looked for. In the same day's update proof, stage 6 alone in its 11-stag
 **Edge repair against kit-common-next-4 (2026-12-29, Mac mini M6).** Our empty-edge scene on c0a9650d without the repair d211657d still
 draws the dark line with the bilinear filter (darkest 144 and 135; `gl_hd_texture_pack_test` fails, the 11 other engine tests pass). With the
 repair all 12 pass. The repair stays.
+
+**HD count of 0.3.6 (2026-12-29, Mac mini M6).** All 25 scenes counted again on the 0.3.6 kit, because the newer engine stops showing in HD a
+picture that the game draws over: 99.97 % of all textured draws are in HD (99.98 % of those the pack has a picture for). Lowest: character
+choice 99.30 % (all have a picture; a few draws while the screen loads) and start and intro 98.36 % (the black area behind the Bandai logo,
+as before). Counts in `docs/hd-coverage.json`.
