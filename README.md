@@ -105,7 +105,7 @@
 | <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | Music, voices and effects; no gap in a 21,000-picture test session |
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
-This is an **early version, tested on macOS (Apple Silicon) only**. A whole tournament, the ending, the
+This is an **early version, tested on macOS (Apple Silicon)**, and only its start on Windows. A whole tournament, the ending, the
 hidden characters and long sessions are not tested yet. [ROADMAP.md](ROADMAP.md) lists every check and what comes next.
 
 ## Play in four steps
@@ -116,7 +116,7 @@ hidden characters and long sessions are not tested yet. [ROADMAP.md](ROADMAP.md)
 |:---:|:---:|:---:|
 | Apple Silicon (M1 or newer), macOS 13+ | Windows 10 / 11, 64-bit | x64 |
 | `…-macos-arm64.zip` | `…-windows-x64.zip` | `…-linux-x64.zip` |
-| **Played** | Built and checked automatically, not yet played | Built and checked automatically, not yet played |
+| **Played** | 0.3.4 built on a Windows 11 PC (Core i5-6500, Intel HD Graphics 530), driven by a script: title, menus, choice of the fighters and the start of a fight. Memory card, HD textures and sound not tested there | Built and checked automatically, not yet played |
 
 All three are on the **[latest release page](https://github.com/BenGlut/DragonBallFinalBoutRecomp/releases/latest)**. Unzip
 yours into a folder of its own, for example `Documents/Final Bout`.
