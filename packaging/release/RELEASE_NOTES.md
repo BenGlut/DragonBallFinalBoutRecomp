@@ -23,12 +23,9 @@ On our Macs, 4x, HD textures:
 - **Mac mini M6:** set up from the zip; a 0.3.4 folder updated (settings, memory card, save state and HD pack kept); then 20 minutes of fights in one session on 7 of the 11 stages, at the game's full speed (PAL), with no sound gap.
 - **MacBook M1:** the first fight, loaded at real speed.
 
-The update from 0.3.3 was tried with 0.3.4, not with this version. The Windows kit starts. 0.3.4 was built on a Windows 11 PC and reached a fight there; this version was not tried there.
+The update from 0.3.3 was tried with 0.3.4, not with this version.
 
-| | macOS | Windows | Linux |
-|---|---|---|---|
-| Set up, HD pack made, played | Yes | **No** | **No** |
-| 0.3.4 updated | Yes | **No** | **No** |
+**Windows and Linux:** built and checked, this version not played. 0.3.4 was built on a Windows 11 PC and reached a fight there.
 
 Tell us how it runs in the [issues](https://github.com/BenGlut/DragonBallFinalBoutRecomp/issues).
 
