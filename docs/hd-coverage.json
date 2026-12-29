@@ -215,5 +215,11 @@
   "films (.STR): moving pictures, not textures",
   "Bandai logo at the start: for some pictures the game also draws a black area behind it, read from what a film left in video memory; it is not a picture of the disc",
   "not counted: the ending, because these runs do not play that far"
- ]
+ ],
+ "passes": {
+  "both": 886,
+  "first_only": 190,
+  "original": 0,
+  "why": "190 index pictures, used when the game shows colours that are not a palette of the disc: they hold palette numbers, which the AI cannot work on. A way to give them both passes is being measured on another game first (common HD tool). Films are moving pictures, not textures."
+ }
 }
