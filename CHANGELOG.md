@@ -7,6 +7,7 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 ### Changed
 
 - A disc of another pressing with the same game program is accepted by the setup window (not tried: we have one pressing).
+- Dithering is off by default: at 4x the console's dot pattern showed on skies. A choice you made in the video settings is kept.
 - Engine updated.
 
 ### Known issues

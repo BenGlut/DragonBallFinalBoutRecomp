@@ -56,6 +56,8 @@ overlay_region_floor = "0x3DEF0"
 [video]
 renderer = "opengl"
 aspect_ratio = "4:3"
+# The console's 4x4 dot pattern is 4 dots wide at 4x and shows on the skies (seen on stage 10); nothing gains bands without it.
+dithering = "off"
 
 [controller]
 default_mode = "digital"

@@ -4,6 +4,7 @@ For macOS (Apple Silicon), Windows x64 and Linux x64.
 
 ## New in 0.3.5
 
+- Skies are smooth: the console's dot pattern (dithering) is now off by default.
 - Engine updated.
 - A disc of another pressing with the same game program is accepted by the setup window. **Not tried:** we have one pressing.
 
@@ -19,7 +20,7 @@ Copy your memory cards (`card1.mcd`, `card2.mcd`, in `saves` or `build-release/s
 
 On our Macs, 4x, HD textures:
 
-- **Mac mini M6:** set up from the zip; a 0.3.4 folder updated (settings, memory card, save state and HD pack kept); fights on the 11 stages at the game's full speed (PAL), with no sound gap.
+- **Mac mini M6:** set up from the zip; a 0.3.4 folder updated (settings, memory card, save state and HD pack kept); then 20 minutes of fights in one session on 7 of the 11 stages, at the game's full speed (PAL), with no sound gap.
 - **MacBook M1:** the first fight, loaded at real speed.
 
 The update from 0.3.3 was tried with 0.3.4, not with this version. The Windows kit starts.
