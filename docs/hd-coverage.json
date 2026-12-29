@@ -1,6 +1,6 @@
 {
- "version": "0.3.4",
- "where": "macOS, OpenGL 4x. Fights by stage: GitHub's macOS kit of 0.3.4 (8e1831d), set up over 0.3.3 on a Mac M4, with the pack it made, version 7 (1,076 pictures), draws really made in HD, 25 s on each stage. The other scenes were counted with 0.3.2's pack, version 5 or 4: the same picture names; version 7 adds a colour picture for three drawings",
+ "version": "0.3.5",
+ "where": "Same pictures as 0.3.4 (same tool, same pack version 7), not counted again. 0.3.4: macOS, OpenGL 4x. Fights by stage: GitHub's macOS kit of 0.3.4 (8e1831d), set up over 0.3.3 on a Mac M4, with the pack it made, version 7 (1,076 pictures), draws really made in HD, 25 s on each stage. The other scenes were counted with 0.3.2's pack, version 5 or 4: the same picture names; version 7 adds a colour picture for three drawings",
  "counter": "matched_draws",
  "compared": {
   "fight, stage 0": [
