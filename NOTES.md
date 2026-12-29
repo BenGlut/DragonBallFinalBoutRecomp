@@ -246,3 +246,21 @@ option off, on, and off again, and its thresholds were written before the run. T
 Without VSync the same scene gives 59.0.
 
 **Not tested:** 16:9, Windows, Linux. The list of moves we could read has no throw; the attack at close range is the Meteor Smash (R2 + direction).
+
+## Long test of 0.3.5 (2026-12-29, Mac mini M6)
+
+20 minutes of fights in one session, 4x, HD on, 60 pictures off, silent sound driver, the game program of 0.3.5 (built before dithering
+became off by default). Written before the run: 49.5 steps a second or more in every 10 s window, no sound gap, the session never ends by
+itself. `soak_034.py`:
+
+```
+soak: memory in the menu 908 MB
+fight  1 stage  0: 150 s measured, slowest 49.72 steps/s, sound gaps 0, memory 2369 MB
+fight  2 stage  1: 150 s measured, slowest 49.72 steps/s, sound gaps 0, memory 2267 MB
+fight  3 stage  2: 150 s measured, slowest 49.72 steps/s, sound gaps 0, memory 1989 MB
+fight  4 stage  3: 150 s measured, slowest 49.71 steps/s, sound gaps 0, memory 1891 MB
+fight  5 stage  4: 150 s measured, slowest 49.72 steps/s, sound gaps 0, memory 2063 MB
+fight  6 stage  5: 150 s measured, slowest 49.71 steps/s, sound gaps 0, memory 1796 MB
+fight  7 stage  6:  90 s measured, slowest 49.72 steps/s, sound gaps 0, memory 3168 MB
+SOAK: 20.2 min, 7 fights, 16.5 min measured in fights, slowest 10 s window 49.71 steps/s, sound gaps 0 in fights and 0 over the whole session (loads between fights included), memory first 908, highest 3168, last 3168 MB, HD 13606477 drawn of 13608028 matched
+```
